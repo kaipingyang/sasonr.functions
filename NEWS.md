@@ -1,5 +1,9 @@
 # sasonr.functions (development version)
 
+## sasonr.functions 0.0.0.9002
+
+* Broader function-layer test coverage for functions, formats and rounding.
+
 ## sasonr.functions 0.0.0.9001
 
 * The articles are listed in the Articles menu of the site.
