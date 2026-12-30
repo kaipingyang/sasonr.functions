@@ -3,6 +3,7 @@ template:
   bootstrap: 5
 articles:
 - title: Function families
+  navbar: ~
   contents:
   - articles/family-language
   - articles/family-functions

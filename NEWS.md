@@ -1,5 +1,7 @@
 # sasonr.functions (development version)
 
+* The articles are listed in the Articles menu of the site.
+
 ## sasonr.functions 0.0.0.9000
 
 * First development version of the function layer of sasonr.
