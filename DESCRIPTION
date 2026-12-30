@@ -1,0 +1,44 @@
+Package: sasonr.functions
+Title: SAS Value Semantics and Functions for 'sasonr'
+Version: 0.0.0.9000
+Authors@R: person("Kaiping", "Yang", role = c("aut", "cre", "cph"), email = "1260146556@qq.com")
+Description: The function layer of 'sasonr': SAS value semantics and missing
+    values, the sas_fn_* functions, formats and informats, rounding and the
+    function registry. Inspired by the public SAS 9.4 documentation, it
+    implements similar functions in R to help SAS programmers work in R more
+    easily. Features it does not support fail loud instead of being
+    approximated.
+    Compatibility with SAS is not guaranteed. sasonr.functions is not
+    affiliated with, endorsed by, or sponsored by SAS Institute Inc. SAS is a
+    registered trademark of SAS Institute Inc.
+License: MIT + file LICENSE
+Copyright: see file inst/COPYRIGHTS
+Encoding: UTF-8
+Depends:
+    R (>= 4.3.0)
+Imports:
+    cli,
+    collapse (>= 2.1.0),
+    data.table (>= 1.18.0),
+    dplyr (>= 1.1.0),
+    kit (>= 0.0.21),
+    lubridate (>= 1.9.0),
+    rlang,
+    stats,
+    stringi (>= 1.8.0),
+    stringr,
+    tibble,
+    utils,
+    vctrs
+LinkingTo:
+    cpp11
+Suggests:
+    haven,
+    knitr,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
+URL: https://kaipingyang.github.io/sasonr.functions/
+BugReports: https://github.com/kaipingyang/sasonr.functions/issues

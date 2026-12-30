@@ -1,0 +1,17 @@
+^\.claude$
+^docs$
+^pkgdown$
+^_pkgdown\.yml$
+^README\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+^vignettes/articles$
+^LICENSE\.md$
+^air\.toml$
+^examples$
+^cran-comments\.md$
+^pharma$
+^src/.*\.o$
+^src/.*\.so$
+^src/.*\.dll$
+^man-roxygen$
