@@ -147,6 +147,14 @@
 \alias{sort_heap_exact}
 \alias{sort_heap_perm_ranks}
 \alias{sort_heap_small_max}
+\alias{descriptor_abort}
+\alias{descriptor_assert}
+\alias{descriptor_default}
+\alias{descriptor_from_df}
+\alias{descriptor_from_meta}
+\alias{descriptor_known}
+\alias{descriptor_meta}
+\alias{sas_descriptor}
 \title{Internal function-layer API used by sasonr}
 \description{
 These internal functions and objects are exported only because the
