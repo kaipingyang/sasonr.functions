@@ -1,6 +1,6 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 149 names: 124 functions, 25 objects. call_sort_cells is the extra
-# internal export used by core codegen; the other 148 are the
+# 152 names: 127 functions, 25 objects. call_sort_cells is the extra
+# internal export used by core codegen; the other 151 are the
 # function-layer API imported by core.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
@@ -20,6 +20,7 @@ STD_CUT_KEEP
 abort_subnormal
 ascii_lower
 ascii_upper
+as_sas_chr
 best_values
 bits_identical
 by_keys_change
@@ -88,6 +89,7 @@ fn_policy
 fn_r_name
 fn_register
 fn_sink_use
+fn_sashelp_has
 fn_table
 has_subnormal
 hex_to_str
@@ -161,3 +163,4 @@ user_fmt
 var_info_fns
 with_fmt_catalog
 work_stage
+work_view_names

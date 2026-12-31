@@ -9,6 +9,7 @@
 #'
 #' @name sasonr.functions-internal-api
 #' @aliases .fn_sink .fn_state STD_CUT_KEEP abort_subnormal ascii_lower ascii_upper
+#' @aliases as_sas_chr
 #' @aliases best_values bits_identical by_keys_change case_col case_scope char_fmt_names
 #' @aliases char_informats char_pad_ascii char_value chars_of chr_any_wide chr_blank_na
 #' @aliases chr_bytes chr_bytes_set chr_distinct chr_distinct_map chr_rtrim chr_rtrim_cols
@@ -22,6 +23,7 @@
 #' @aliases fn_dd_restore fn_dd_state fn_layer_fmt_parse fn_layer_impl fn_layer_info fn_layer_ok
 #' @aliases fn_max_exact fn_message_body fn_message_record fn_message_require_at fn_policy fn_r_name
 #' @aliases fn_register fn_sink_use fn_table has_subnormal haven_tagged_missing infmt_default_w
+#' @aliases fn_sashelp_has
 #' @aliases hex_to_str
 #' @aliases infmt_known interval_narrow interval_or_fail just_right just_right_each key_change
 #' @aliases miss_label miss_text note_math num_fmt_width_range num_informats op_arith
@@ -34,6 +36,7 @@
 #' @aliases stats_order_free_grouped stats_seq_sum stats_sql_moment stats_sql_moment_grouped strict_gate strip_both
 #' @aliases text_pad_left text_pad_right truth unit_decimal user_fmt var_info_fns
 #' @aliases with_fmt_catalog work_stage
+#' @aliases work_view_names
 #' @aliases call_sort_cells
 #' @aliases proc_stat_check sort_heap_exact sort_heap_perm_ranks sort_heap_small_max
 #' @keywords internal
@@ -46,6 +49,7 @@ NULL
 #' @export abort_subnormal
 #' @export ascii_lower
 #' @export ascii_upper
+#' @export as_sas_chr
 #' @export best_values
 #' @export bits_identical
 #' @export by_keys_change
@@ -116,6 +120,7 @@ NULL
 #' @export fn_register
 #' @export fn_sink_use
 #' @export fn_table
+#' @export fn_sashelp_has
 #' @export has_subnormal
 #' @export hex_to_str
 #' @export haven_tagged_missing
@@ -184,6 +189,7 @@ NULL
 #' @export var_info_fns
 #' @export with_fmt_catalog
 #' @export work_stage
+#' @export work_view_names
 #' @export proc_stat_check
 #' @export sort_heap_exact
 #' @export sort_heap_perm_ranks

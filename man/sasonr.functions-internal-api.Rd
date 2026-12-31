@@ -8,6 +8,7 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
+\alias{as_sas_chr}
 \alias{best_values}
 \alias{bits_identical}
 \alias{by_keys_change}
@@ -81,6 +82,7 @@
 \alias{has_subnormal}
 \alias{haven_tagged_missing}
 \alias{infmt_default_w}
+\alias{fn_sashelp_has}
 \alias{hex_to_str}
 \alias{infmt_known}
 \alias{interval_narrow}
@@ -139,6 +141,7 @@
 \alias{var_info_fns}
 \alias{with_fmt_catalog}
 \alias{work_stage}
+\alias{work_view_names}
 \alias{call_sort_cells}
 \alias{proc_stat_check}
 \alias{sort_heap_exact}

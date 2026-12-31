@@ -7,15 +7,11 @@
 
 fn_register <- function(
   settings = NULL,
-  macro_lookup = NULL,
   macro_unmask = NULL,
   sashelp_has = NULL
 ) {
   if (!is.null(settings)) {
     .fn_prov$settings <- settings
-  }
-  if (!is.null(macro_lookup)) {
-    .fn_prov$macro_lookup <- macro_lookup
   }
   if (!is.null(macro_unmask)) {
     .fn_prov$macro_unmask <- macro_unmask
@@ -52,17 +48,6 @@ fn_cfg_default_env <- local({
   e$rt <- NULL
   e
 })
-
-fn_macro_lookup <- function(symtab, name) {
-  p <- .fn_prov$macro_lookup
-  if (!is.null(p)) {
-    return(p(symtab, name))
-  }
-  if (inherits(symtab, "sasonr_macro_session")) {
-    return(NULL)
-  }
-  get0(tolower(name), envir = symtab, inherits = FALSE)
-}
 
 fn_macro_unmask <- function(x) {
   p <- .fn_prov$macro_unmask
