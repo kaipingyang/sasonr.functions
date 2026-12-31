@@ -169,7 +169,7 @@ descriptor_assert <- function(planned, df, m, name, line = NULL) {
   if (!descriptor_known(planned)) {
     return(invisible(TRUE))
   }
-  got <- descriptor_from_meta(m)
+  got <- if (descriptor_known(m)) m else descriptor_from_meta(m)
   types <- vapply(df, function(x) if (is.character(x)) "char" else "num", "", USE.NAMES = FALSE)
   bad <- c(
     if (!identical(names(df), planned@names) || !identical(types, planned@types)) "data",
