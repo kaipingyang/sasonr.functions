@@ -9,7 +9,7 @@
 #'
 #' @name sasonr.functions-internal-api
 #' @aliases .fn_sink .fn_state STD_CUT_KEEP abort_subnormal ascii_lower ascii_upper
-#' @aliases as_sas_chr
+#' @aliases auto_num_to_chr
 #' @aliases best_values bits_identical by_keys_change case_col case_scope char_fmt_names
 #' @aliases char_informats char_pad_ascii char_value chars_of chr_any_wide chr_blank_na
 #' @aliases chr_bytes chr_bytes_set chr_distinct chr_distinct_map chr_rtrim chr_rtrim_cols
@@ -31,7 +31,7 @@
 #' @aliases putn_spec raise_first read_char_field read_std_num recycled_n registry_arg_counts
 #' @aliases registry_arg_types registry_arg_types_raw registry_cache registry_defw registry_row same_value
 #' @aliases sas_double_min sas_is_missing sas_known_format sas_known_function sas_missing_vec sas_order
-#' @aliases sas_num_literal
+#' @aliases literal_to_num
 #' @aliases scan_default_dlm src_utf8 stats_finite_check stats_fma_range_ok stats_moments stats_order_free
 #' @aliases stats_order_free_grouped stats_seq_sum stats_sql_moment stats_sql_moment_grouped strict_gate strip_both
 #' @aliases text_pad_left text_pad_right truth unit_decimal user_fmt var_info_fns
@@ -40,7 +40,7 @@
 #' @aliases call_sort_cells
 #' @aliases proc_stat_check sort_heap_exact sort_heap_perm_ranks sort_heap_small_max
 #' @aliases descriptor_abort descriptor_assert descriptor_default descriptor_from_df
-#' @aliases descriptor_from_meta descriptor_known descriptor_meta sas_descriptor
+#' @aliases descriptor_from_meta descriptor_known descriptor_meta new_descriptor
 #' @keywords internal
 NULL
 
@@ -51,7 +51,7 @@ NULL
 #' @export abort_subnormal
 #' @export ascii_lower
 #' @export ascii_upper
-#' @export as_sas_chr
+#' @export auto_num_to_chr
 #' @export best_values
 #' @export bits_identical
 #' @export by_keys_change
@@ -168,7 +168,7 @@ NULL
 #' @export sas_miss_code
 #' @export sas_missing_vec
 #' @export sas_order
-#' @export sas_num_literal
+#' @export literal_to_num
 #' @export sas_parse_dt_literal
 #' @export sas_rt_chr_arg
 #' @export scan_default_dlm
@@ -203,5 +203,5 @@ NULL
 #' @export descriptor_from_meta
 #' @export descriptor_known
 #' @export descriptor_meta
-#' @export sas_descriptor
+#' @export new_descriptor
 NULL

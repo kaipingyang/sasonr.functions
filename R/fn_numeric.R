@@ -825,7 +825,7 @@ NULL
 #' @export
 sas_fn_constant <- function(name, p = NULL, .at = NULL) {
   ab <- recycle_n(
-    tolower(strip_both(as_sas_chr(name))),
+    tolower(strip_both(auto_num_to_chr(name))),
     if (is.null(p)) NA_real_ else as.numeric(p)
   )
   vapply(

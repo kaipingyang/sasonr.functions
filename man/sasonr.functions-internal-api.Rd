@@ -8,7 +8,7 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
-\alias{as_sas_chr}
+\alias{auto_num_to_chr}
 \alias{best_values}
 \alias{bits_identical}
 \alias{by_keys_change}
@@ -120,7 +120,7 @@
 \alias{sas_known_function}
 \alias{sas_missing_vec}
 \alias{sas_order}
-\alias{sas_num_literal}
+\alias{literal_to_num}
 \alias{scan_default_dlm}
 \alias{src_utf8}
 \alias{stats_finite_check}
@@ -154,7 +154,7 @@
 \alias{descriptor_from_meta}
 \alias{descriptor_known}
 \alias{descriptor_meta}
-\alias{sas_descriptor}
+\alias{new_descriptor}
 \title{Internal function-layer API used by sasonr}
 \description{
 These internal functions and objects are exported only because the

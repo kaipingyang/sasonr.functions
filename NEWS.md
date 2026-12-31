@@ -1,5 +1,19 @@
 # sasonr.functions (development version)
 
+## sasonr.functions 0.0.0.9008
+
+### Breaking changes
+
+* `sas_descriptor(data)` returns the descriptor of a data frame: labels and
+  formats from the column attributes, lengths from their attributes or the
+  defaults (character: the longest value in bytes; numeric: 8). The
+  property-wise constructor is internal.
+
+### Internal
+
+* `sas_num_literal()` is now `literal_to_num()` and `as_sas_chr()` is now
+  `auto_num_to_chr()`: internal exports carry no `sas_` prefix.
+
 ## sasonr.functions 0.0.0.9007
 
 * Documentation: the NEWS entry of 0.0.0.9006 marks its additions as internal API.

@@ -8,7 +8,7 @@
 
 descriptor_types <- c("num", "char")
 
-sas_descriptor <- S7::new_class(
+new_descriptor <- S7::new_class(
   "sas_descriptor",
   package = "sasonr.functions",
   properties = list(
@@ -76,7 +76,7 @@ descriptor_abort <- function(msg, line = NULL) {
 descriptor_from_meta <- function(m) {
   vars <- as.character(m$vars)
   per <- function(x) unname(lapply(vars, function(v) x[[v]]))
-  sas_descriptor(
+  new_descriptor(
     names = vars,
     disp = vapply(vars, function(v) as.character(m$disp[[v]] %||% v), "", USE.NAMES = FALSE),
     types = vapply(vars, function(v) as.character(m$type[[v]]), "", USE.NAMES = FALSE),
@@ -113,7 +113,7 @@ descriptor_meta <- function(l) {
 }
 
 # Whether `x` is a determined descriptor.
-descriptor_known <- function(x) S7::S7_inherits(x, sas_descriptor)
+descriptor_known <- function(x) S7::S7_inherits(x, new_descriptor)
 
 # Fail loud unless data set `df` with metadata `m` (named `name`) has the
 # descriptor `planned`: the same variables in order, types, lengths, formats,
@@ -163,4 +163,189 @@ descriptor_from_df <- function(df, disp = names(df)) {
   disp <- as.list(disp)
   names(type) <- names(len) <- names(disp) <- vars
   list(vars = vars, type = type, len = len, formats = list(), disp = disp)
+}
+
+# A format spec from a format attribute text, or NULL for an absent text.
+descriptor_fmt_attr <- function(text, what, col) {
+  if (is.null(text)) {
+    return(NULL)
+  }
+  if (!is.character(text) || length(text) != 1L || is.na(text)) {
+    rlang::abort(
+      paste0("the ", what, " attribute of column ", col, " is not a single string"),
+      class = "sasonr_attr_invalid"
+    )
+  }
+  t <- toupper(strip_both(text))
+  if (!nzchar(t)) {
+    return(NULL)
+  }
+  if (!grepl(".", t, fixed = TRUE)) {
+    t <- paste0(t, ".")
+  }
+  if (!grepl("^[$]?([A-Z_][A-Z0-9_]*)?[0-9]*[.][0-9]*$", t)) {
+    rlang::abort(
+      paste0("the ", what, " ", text, " of column ", col, " is not a format name"),
+      class = "sasonr_attr_invalid"
+    )
+  }
+  f <- sas_fmt(t)
+  if (!identical(toupper(f$text), t)) {
+    rlang::abort(
+      paste0("the ", what, " ", text, " of column ", col, " is not a format name"),
+      class = "sasonr_attr_invalid"
+    )
+  }
+  f
+}
+
+descriptor_fmt_haven <- function(hm, what, col) {
+  if (is.null(hm)) {
+    return(NULL)
+  }
+  if (
+    !rlang::is_installed("haven") ||
+      !"meta_var_sas" %in% getNamespaceExports("haven") ||
+      !S7::S7_inherits(hm, haven::meta_var_sas)
+  ) {
+    rlang::abort(
+      paste0(
+        "the haven_meta attribute of column ",
+        col,
+        " (metadata of another file type or a haven without meta())"
+      ),
+      class = "sasonr_unsupported"
+    )
+  }
+  descriptor_fmt_attr(S7::prop(hm, what), what, col)
+}
+
+#' Data set descriptor
+#'
+#' The shape of a data frame without its rows: the variables, types, lengths,
+#' formats, informats and labels. The length of a character column comes from
+#' its `sasonr.length` attribute, or is the longest value in bytes when the
+#' attribute is absent; a numeric column has length 8 unless its
+#' `sasonr.length` attribute says otherwise. Labels and formats are read from
+#' the column attributes (`label`, `format.sas` / `haven_meta`,
+#' `sasonr.informat`).
+#'
+#' @param data A data frame.
+#' @return A `sas_descriptor` S7 object.
+#' @examples
+#' df <- data.frame(USUBJID = c("01", "02"), AGE = c(30, 41))
+#' sas_descriptor(df)
+#' @export
+sas_descriptor <- function(data) {
+  if (!is.data.frame(data)) {
+    rlang::abort("`data` must be a data frame.", class = "sasonr_error")
+  }
+  nms <- names(data)
+  vars <- tolower(nms)
+  if (anyDuplicated(vars)) {
+    rlang::abort(
+      "The column names must be unique (they are compared in lower case).",
+      class = "sasonr_error"
+    )
+  }
+  n <- length(data)
+  types <- character(n)
+  lengths <- integer(n)
+  formats <- informats <- labels <- vector("list", n)
+  for (j in seq_len(n)) {
+    x <- data[[j]]
+    col <- nms[j]
+    type <- if (is.character(x)) {
+      "char"
+    } else if (is.double(x) || is.integer(x)) {
+      "num"
+    } else {
+      attr(x, "sasonr.type", exact = TRUE) %||% "num"
+    }
+    if (!is.character(type) || length(type) != 1L || !type %in% descriptor_types) {
+      rlang::abort(paste0("column ", col, " has no SAS type."), class = "sasonr_attr_invalid")
+    }
+    types[j] <- type
+    len <- attr(x, "sasonr.length", exact = TRUE)
+    lengths[j] <- if (is.null(len)) {
+      as.integer(descriptor_default(x))
+    } else {
+      if (!is.numeric(len) || length(len) != 1L || is.na(len) || len != as.integer(len)) {
+        rlang::abort(
+          paste0("the length attribute of column ", col, " is not a whole number"),
+          class = "sasonr_attr_invalid"
+        )
+      }
+      as.integer(len)
+    }
+    lab <- attr(x, "label", exact = TRUE)
+    if (!is.null(lab)) {
+      if (!is.character(lab) || length(lab) != 1L || is.na(lab)) {
+        rlang::abort(
+          paste0("the label of column ", col, " is not a single string"),
+          class = "sasonr_attr_invalid"
+        )
+      }
+      labels[[j]] <- lab
+    }
+    fmt <- descriptor_fmt_attr(attr(x, "format.sas", exact = TRUE), "format", col)
+    inf <- descriptor_fmt_attr(attr(x, "sasonr.informat", exact = TRUE), "informat", col)
+    hm <- attr(x, "haven_meta", exact = TRUE)
+    if (!is.null(hm)) {
+      hf <- descriptor_fmt_haven(hm, "format", col)
+      hi <- descriptor_fmt_haven(hm, "informat", col)
+      if (
+        !is.null(hf) &&
+          !is.null(fmt) &&
+          !identical(toupper(hf$text), toupper(fmt$text))
+      ) {
+        rlang::abort(
+          paste0(
+            "column ",
+            col,
+            " has the format ",
+            toupper(hf$text),
+            " in haven_meta and ",
+            toupper(fmt$text),
+            " in format.sas"
+          ),
+          class = "sasonr_attr_conflict"
+        )
+      }
+      if (
+        !is.null(hi) &&
+          !is.null(inf) &&
+          !identical(toupper(hi$text), toupper(inf$text))
+      ) {
+        rlang::abort(
+          paste0(
+            "column ",
+            col,
+            " has the informat ",
+            toupper(hi$text),
+            " in haven_meta and ",
+            toupper(inf$text),
+            " in sasonr.informat"
+          ),
+          class = "sasonr_attr_conflict"
+        )
+      }
+      if (is.null(fmt)) {
+        fmt <- hf
+      }
+      if (is.null(inf)) inf <- hi
+    }
+    formats[j] <- list(fmt)
+    informats[j] <- list(inf)
+  }
+  new_descriptor(
+    names = vars,
+    disp = nms,
+    types = types,
+    lengths = lengths,
+    formats = formats,
+    informats = informats,
+    labels = labels,
+    sortedby = NULL
+  )
 }

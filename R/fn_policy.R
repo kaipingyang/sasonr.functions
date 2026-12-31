@@ -254,7 +254,7 @@ dom_prob <- function(args) {
 dom_dist <- function(args) {
   n <- max(lengths(args))
   out <- rep_len(dom_prob(args[-1]), n)
-  d <- tolower(strip_both(as_sas_chr(args[[1]])))
+  d <- tolower(strip_both(auto_num_to_chr(args[[1]])))
   # an unknown distribution name: the implementation writes the ERROR, the place is counted
   out[rep_len(!vapply(d, sas_dist_known, TRUE, USE.NAMES = FALSE), n)] <- "ok"
   out
@@ -457,7 +457,7 @@ fn_policy <- list(
   ),
   constant = fpol(
     dom = function(a) {
-      nm <- tolower(strip_both(as_sas_chr(a[[1]])))
+      nm <- tolower(strip_both(auto_num_to_chr(a[[1]])))
       p <- dom_n(a, 2)
       # CONSTANT('EXACTINT', n) with |n| >= 1E300 is handled as a step
       # exception (step_exception.R): "exc"; 1E15 <= |n| < 1E300 fails loud
@@ -539,7 +539,7 @@ fn_policy <- list(
   ),
   quote = fpol(
     dom = function(a) {
-      x <- as_sas_chr(a[[1]])
+      x <- auto_num_to_chr(a[[1]])
       x <- chr_rtrim(x)
       code_if(nchar(x) + 2 + nchar(gsub("[^\"]", "", x)) > 200, "inv")
     },
@@ -554,7 +554,7 @@ fn_policy <- list(
       if (is.character(a[[1]])) {
         return(rep("math", n))
       }
-      d <- if (length(a) >= 2) tolower(strip_both(as_sas_chr(a[[2]]))) else "u"
+      d <- if (length(a) >= 2) tolower(strip_both(auto_num_to_chr(a[[2]]))) else "u"
       x <- dom_n(a, 1)
       dom_or(
         # before the first date and huge values: a missing result as of a
@@ -569,7 +569,7 @@ fn_policy <- list(
   ),
   nvalid = fpol(
     dom = function(a) {
-      o <- if (length(a) >= 2) tolower(strip_both(as_sas_chr(a[[2]]))) else "v7"
+      o <- if (length(a) >= 2) tolower(strip_both(auto_num_to_chr(a[[2]]))) else "v7"
       code_if(!o %in% c("", "v7", "any", "nliteral", "upcase"), "math")
     },
     nan = "none"
@@ -586,7 +586,7 @@ fn_policy <- list(
   inputc = fpol(
     dom = function(a) {
       # each distinct informat read once
-      fv <- as_sas_chr(a[[2]])
+      fv <- auto_num_to_chr(a[[2]])
       fu <- unique(fv)
       f <- lapply(fu, sas_fmt)
       unknown <- !vapply(
@@ -779,7 +779,7 @@ fn_policy <- list(
     "mv",
     pos = 2:6,
     dom = function(a) {
-      d <- tolower(strip_both(as_sas_chr(a[[1]])))
+      d <- tolower(strip_both(auto_num_to_chr(a[[1]])))
       dom_or(
         dom_dist(a),
         code_if(dom_n(a, 2) < 0 | dom_n(a, 2) > 1, "math"),
@@ -804,7 +804,7 @@ fn_policy <- list(
 # an R session that is not UTF-8, and a mapping that changes the number of bytes
 # (the stored length of a character value is counted in bytes).
 case_dom <- function(a) {
-  x <- as_sas_chr(a[[1]])
+  x <- auto_num_to_chr(a[[1]])
   wide <- chr_wide(x)
   if (!any(wide)) {
     return(rep("ok", length(x)))
@@ -914,8 +914,8 @@ fn_policy$indexw <- fpol(
     if (length(a) < 3) {
       return(rep("ok", max(lengths(a))))
     }
-    w <- strip_both(as_sas_chr(a[[2]]))
-    d <- as_sas_chr(a[[3]])
+    w <- strip_both(auto_num_to_chr(a[[2]]))
+    d <- auto_num_to_chr(a[[3]])
     code_if(
       mapply(
         function(w, d) any(strsplit(w, "")[[1]] %in% strsplit(d, "")[[1]]),

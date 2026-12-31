@@ -1,7 +1,7 @@
 # Data set descriptors -----------------------------------------------------
 
 test_that("sas_descriptor validates its variables", {
-  ok <- sas_descriptor(
+  ok <- new_descriptor(
     names = c("a", "b"),
     disp = c("A", "b"),
     types = c("num", "char"),
@@ -16,7 +16,7 @@ test_that("sas_descriptor validates its variables", {
     args <- S7::props(ok)
     new <- list(...)
     args[names(new)] <- new
-    rlang::exec(sas_descriptor, !!!args)
+    rlang::exec(new_descriptor, !!!args)
   }
   expect_error(bad(lengths = c(2L, 3L)), "3 to 8")
   expect_error(bad(lengths = c(8L, 0L)), "1 to 32767")
@@ -40,7 +40,7 @@ test_that("descriptor_meta() and descriptor_from_meta() keep the metadata", {
 })
 
 test_that("descriptor_assert() checks a data set against its descriptor", {
-  planned <- sas_descriptor(
+  planned <- new_descriptor(
     names = "a",
     disp = "A",
     types = "num",
@@ -85,4 +85,25 @@ test_that("descriptor_default() counts bytes and descriptor_from_df() sets lengt
   expect_identical(m$len$c, 1L)
   expect_identical(m$formats, list())
   expect_identical(m$disp, list(a = "a", b = "b", c = "c"))
+})
+
+test_that("sas_descriptor(data) reads the column attributes", {
+  df <- data.frame(A = c("x", "éé"), B = c(1, 2), C = c("a", "b"))
+  attr(df$A, "label") <- "Group"
+  attr(df$A, "format.sas") <- "$char8."
+  attr(df$A, "sasonr.length") <- 12L
+  attr(df$B, "label") <- "Value"
+  attr(df$B, "format.sas") <- "date9."
+  attr(df$B, "sasonr.length") <- 4L
+  d <- sas_descriptor(df)
+  expect_true(descriptor_known(d))
+  expect_identical(d@names, c("a", "b", "c"))
+  expect_identical(d@disp, c("A", "B", "C"))
+  expect_identical(d@lengths, c(12L, 4L, 1L))
+  expect_identical(d@labels, list("Group", "Value", NULL))
+  expect_identical(d@formats[[1]]$text, "$char8.")
+  expect_identical(d@formats[[2]]$text, "date9.")
+  expect_null(d@formats[[3]])
+  expect_null(d@sortedby)
+  expect_error(sas_descriptor("a"), "data frame")
 })

@@ -52,7 +52,7 @@ sas_parse_dt_literal <- function(text, kind) {
 # DATA step parser and the PROC SQL parser; the messages and classes are the
 # parser's syntax conditions.
 
-sas_num_literal <- function(v, line = NULL) {
+literal_to_num <- function(v, line = NULL) {
   val <- as.numeric(v)
   if (is.infinite(val)) {
     abort_syntax(paste0("Invalid number ", v), line)
@@ -89,7 +89,7 @@ constant_operand <- function(k, dt_value = NULL) {
     k$kind,
     num = list(
       node = "num",
-      value = sas_num_literal(k$text, line),
+      value = literal_to_num(k$text, line),
       text = k$text,
       kind = "num",
       line = line,

@@ -206,7 +206,7 @@ NULL
 #' @export
 sas_fn_prxmatch <- function(re, x, .at = NULL, session = NULL) {
   rt <- prx_state(session)
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   ab <- recycle_n(re, x)
   n <- length(ab[[2]])
   out <- rep(NA_real_, n)
@@ -255,7 +255,7 @@ NULL
 #' @export
 sas_fn_prxchange <- function(re, times, x, .at = NULL, session = NULL) {
   rt <- prx_state(session)
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   ab <- recycle_n(re, times, x)
   n <- length(ab[[3]])
   out <- character(n)
@@ -483,7 +483,7 @@ NULL
 
 #' @export
 sas_fn_nvalid <- function(x, opt = "v7", .at = NULL) {
-  a <- recycle_n(as_sas_chr(x), opt)
+  a <- recycle_n(auto_num_to_chr(x), opt)
   s <- chr_rtrim(a[[1]])
   o <- tolower(strip_both(a[[2]]))
   out <- rep(NA_real_, length(s))

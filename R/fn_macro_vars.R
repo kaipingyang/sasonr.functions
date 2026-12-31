@@ -46,7 +46,7 @@ sas_fn_symget <- function(name, symtab, .at = NULL) {
     sym_names <- tolower(chr_rtrim(sym_names))
   }
   vapply(
-    as_sas_chr(name),
+    auto_num_to_chr(name),
     function(nm0) {
       # trailing blanks are ignored; a leading blank makes the name invalid (blank result,
       # NOTE "Invalid argument to function SYMGET(' mv ')", _ERROR_)
@@ -117,11 +117,11 @@ sas_fn_exist <- function(name, type = NULL, members, .at = NULL) {
     NULL
   }
   n <- max(length(name), if (is.null(type)) 1L else length(type))
-  nm <- rep_len(as_sas_chr(name), n)
+  nm <- rep_len(auto_num_to_chr(name), n)
   ty <- if (is.null(type)) {
     rep_len(NA_character_, n)
   } else {
-    rep_len(toupper(trimws(as_sas_chr(type))), n)
+    rep_len(toupper(trimws(auto_num_to_chr(type))), n)
   }
   vapply(seq_len(n), function(i) sas_exist_one(nm[i], ty[i], member_fun, member_vec, .at), 0)
 }

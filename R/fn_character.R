@@ -68,7 +68,7 @@ NULL
 
 #' @export
 sas_fn_char <- function(x, pos, .at = NULL) {
-  a <- recycle_n(as_sas_chr(x), pos)
+  a <- recycle_n(auto_num_to_chr(x), pos)
   s <- a[[1]]
   # the character at the whole part of the position, a blank when the
   # position itself is outside the value (CHAR('abc', 3.7) is a blank)
@@ -99,7 +99,7 @@ NULL
 
 #' @export
 sas_fn_first <- function(x, .at = NULL) {
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   out <- substr(x, 1L, 1L)
   out[!nzchar(out)] <- " "
   out
@@ -124,7 +124,7 @@ sas_fn_compbl <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("compbl", sys.function(), list(x), chr = TRUE))
   }
-  gsub(" {2,}", " ", as_sas_chr(x))
+  gsub(" {2,}", " ", auto_num_to_chr(x))
 }
 
 #' SAS `COMPRESS(source <, characters> <, modifiers>)`
@@ -148,7 +148,7 @@ sas_fn_compress <- function(x, chars = NULL, mods = NULL, .at = NULL) {
   if (chr_any_wide(x, chars, mods)) {
     return(chr_bytes_call("compress", sys.function(), list(x, chars, mods), chr = TRUE))
   }
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   if (is.null(chars) && is.null(mods)) {
     return(gsub(" ", "", x, fixed = TRUE))
   }
@@ -292,7 +292,7 @@ sas_fn_find <- function(x, sub, a3 = NULL, a4 = NULL, .at = NULL) {
   } else {
     1
   }
-  find_vec(as_sas_chr(x), as_sas_chr(sub), mods, start)
+  find_vec(auto_num_to_chr(x), auto_num_to_chr(sub), mods, start)
 }
 
 # FIND, all rows at once: the T and I modifiers per row, then one fixed search
@@ -403,7 +403,7 @@ sas_fn_findc <- function(x, chars = "", a3 = NULL, a4 = NULL, .at = NULL) {
   } else {
     NA_real_
   }
-  findc_vec(as_sas_chr(x), chars, mods, start)
+  findc_vec(auto_num_to_chr(x), chars, mods, start)
 }
 
 # FINDC, all rows at once.  Every value and character list is split into its
@@ -703,7 +703,7 @@ sas_fn_indexw <- function(x, word, dlm = " ", .at = NULL) {
   if (chr_any_wide(x, word)) {
     return(chr_bytes_call("indexw", sys.function(), list(x, word, dlm)))
   }
-  a <- recycle_n(as_sas_chr(x), word, dlm)
+  a <- recycle_n(auto_num_to_chr(x), word, dlm)
   s <- a[[1]]
   n <- length(s)
   if (n == 0L) {
@@ -765,7 +765,7 @@ sas_fn_findw <- function(x, word, dlm = " !$%&()*+,-./;<^|", a4 = "", a5 = 1, .a
   }
   mods <- if (is.character(a4)) a4 else ""
   start <- if (is.numeric(a4)) a4 else a5
-  a <- recycle_n(as_sas_chr(x), word, dlm, mods, start)
+  a <- recycle_n(auto_num_to_chr(x), word, dlm, mods, start)
   s <- a[[1]]
   n <- length(s)
   if (n == 0L) {
@@ -830,7 +830,7 @@ sas_fn_verify <- function(x, ..., .at = NULL) {
     return(chr_bytes_call("verify", sys.function(), list(x, ...)))
   }
   dots <- list(...)
-  s <- as_sas_chr(x)
+  s <- auto_num_to_chr(x)
   # an argument of the set with different values in different rows: the set
   # of each row is made of that row's values
   by_row <- any(vapply(dots, function(a) length(a) > 1L && length(unique(a)) > 1L, TRUE))
@@ -896,7 +896,7 @@ sas_fn_count <- function(x, sub, mods = "", .at = NULL) {
   if (chr_any_wide(x, sub)) {
     return(chr_bytes_call("count", sys.function(), list(x, sub, mods)))
   }
-  a <- recycle_n(as_sas_chr(x), sub, mods)
+  a <- recycle_n(auto_num_to_chr(x), sub, mods)
   s <- a[[1]]
   b <- a[[2]]
   if (anyNA(b)) {
@@ -953,7 +953,7 @@ sas_fn_countc <- function(x, chars = "", mods = "", .at = NULL) {
   if (chr_any_wide(x, chars)) {
     return(chr_bytes_call("countc", sys.function(), list(x, chars, mods)))
   }
-  a <- recycle_n(as_sas_chr(x), chars %||% "", mods)
+  a <- recycle_n(auto_num_to_chr(x), chars %||% "", mods)
   n <- length(a[[1]])
   if (n == 0L) {
     return(numeric())
@@ -1169,13 +1169,13 @@ sas_fn_countw <- function(x, dlm = scan_default_dlm, mods = "", .at = NULL) {
   ) {
     md <- ascii_lower(if (is.na(mods)) "" else mods)
     if (!grepl("q", md, fixed = TRUE) && !grepl("k", md, fixed = TRUE)) {
-      sx <- as_sas_chr(x)
+      sx <- auto_num_to_chr(x)
       if (!anyNA(sx) && all(validUTF8(sx))) {
         return(countw_fast_ascii(sx, dlm, md))
       }
     }
   }
-  a <- recycle_n(as_sas_chr(x), dlm, mods)
+  a <- recycle_n(auto_num_to_chr(x), dlm, mods)
   as.numeric(scan_split(a[[1]], a[[2]], a[[3]])$count)
 }
 
@@ -1243,7 +1243,7 @@ sas_fn_scan <- function(x, n, dlm = scan_default_dlm, mods = "", .at = NULL) {
       "scan",
       2L,
       .at,
-      list(as_sas_chr(x), n),
+      list(auto_num_to_chr(x), n),
       rep_len(bad, max(length(x), length(n))),
       numbered = TRUE,
       math = FALSE
@@ -1273,13 +1273,13 @@ scan_all <- function(x, n, dlm, mods) {
   ) {
     md <- ascii_lower(if (is.na(mods)) "" else mods)
     if (!grepl("q", md, fixed = TRUE) && !grepl("k", md, fixed = TRUE)) {
-      sx <- as_sas_chr(x)
+      sx <- auto_num_to_chr(x)
       if (!anyNA(sx) && all(validUTF8(sx))) {
         return(scan_fast_ascii(sx, n, dlm, md))
       }
     }
   }
-  a <- recycle_n(as_sas_chr(x), n, dlm, mods)
+  a <- recycle_n(auto_num_to_chr(x), n, dlm, mods)
   k <- a[[2]]
   out <- character(length(a[[1]]))
   ok <- which(!(is.na(k) | k == 0 | k != trunc(k)))
@@ -1435,7 +1435,7 @@ sas_fn_transtrn <- function(x, from, to, .at = NULL) {
   if (chr_any_wide(x, from, to)) {
     return(chr_bytes_call("transtrn", sys.function(), list(x, from, to), chr = TRUE))
   }
-  a <- recycle_n(as_sas_chr(x), as_sas_chr(from), as_sas_chr(to))
+  a <- recycle_n(auto_num_to_chr(x), auto_num_to_chr(from), auto_num_to_chr(to))
   s <- a[[1]]
   f <- a[[2]]
   t <- a[[3]]
@@ -1474,7 +1474,7 @@ sas_fn_translate <- function(x, ..., .at = NULL) {
     return(chr_bytes_call("translate", sys.function(), list(x, ...), chr = TRUE))
   }
   pairs <- list(...)
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   # an unpaired last to-argument is ignored
   for (k in seq(1, length(pairs) - 1L, by = 2)) {
     x <- translate_pair(x, pairs[[k]], pairs[[k + 1]])
@@ -1558,7 +1558,7 @@ NULL
 
 #' @export
 sas_fn_propcase <- function(x, dlm = " /-(.\t", .at = NULL) {
-  a <- recycle_n(as_sas_chr(x), dlm)
+  a <- recycle_n(auto_num_to_chr(x), dlm)
   s <- a[[1]]
   n <- length(s)
   if (n == 0L) {
@@ -1610,7 +1610,7 @@ NULL
 # a zero-length value (from TRIMN, STRIP, ...) has length 0; variables and literals are at least 1 long;
 # the length counts bytes (chr_bytes())
 #' @export
-sas_fn_lengthc <- function(x, .at = NULL) as.numeric(chr_bytes(as_sas_chr(x)))
+sas_fn_lengthc <- function(x, .at = NULL) as.numeric(chr_bytes(auto_num_to_chr(x)))
 #' SAS `LENGTHM(string)`
 #'
 #' Bytes allocated for the string. See the [SAS documentation](https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm) (Functions and CALL Routines).
@@ -1648,7 +1648,7 @@ sas_fn_repeat <- function(x, n, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("repeat", sys.function(), list(x, n), chr = TRUE))
   }
-  a <- recycle_n(as_sas_chr(x), n)
+  a <- recycle_n(auto_num_to_chr(x), n)
   s <- a[[1]]
   k <- a[[2]]
   out <- character(length(s))
@@ -1677,7 +1677,7 @@ NULL
 
 #' @export
 sas_fn_quote <- function(x, q = "\"", .at = NULL) {
-  sx <- as_sas_chr(x)
+  sx <- auto_num_to_chr(x)
   if (length(q) == 1L && is.character(sx) && all(validUTF8(sx))) {
     if (!length(sx)) {
       return(character())
@@ -1716,7 +1716,7 @@ NULL
 
 #' @export
 sas_fn_dequote <- function(x, .at = NULL) {
-  s <- as_sas_chr(x)
+  s <- auto_num_to_chr(x)
   out <- as.character(s)
   attributes(out) <- NULL
   q <- substr(out, 1L, 1L)
@@ -1745,7 +1745,7 @@ class_pos <- function(x, mods, negate, start) {
   # values with bytes outside ASCII (outside a byte-text call): each character
   # has a class (class_table_wide) and positions count bytes
   wide_mode <- chr_any_wide(x)
-  s <- as_sas_chr(x)
+  s <- auto_num_to_chr(x)
   set <- any_class_chars(mods)
   n <- if (length(s) == 0L || length(start) == 0L) 0L else max(length(s), length(start))
   if (is.character(start) && any(!is.na(rep_len(start, n)))) {
@@ -2248,7 +2248,7 @@ NULL
 
 #' @export
 sas_fn_rank <- function(x, .at = NULL) {
-  s <- as_sas_chr(x)
+  s <- auto_num_to_chr(x)
   n <- length(s)
   if (n == 0L) {
     return(numeric())
@@ -2309,7 +2309,12 @@ NULL
 
 #' @export
 sas_fn_ifc <- function(cond, a, b, m = NULL, .at = NULL) {
-  ab <- recycle_n(cond, as_sas_chr(a), as_sas_chr(b), if (is.null(m)) "" else as_sas_chr(m))
+  ab <- recycle_n(
+    cond,
+    auto_num_to_chr(a),
+    auto_num_to_chr(b),
+    if (is.null(m)) "" else auto_num_to_chr(m)
+  )
   out <- ifelse(sas_true(ab[[1]]), ab[[2]], ab[[3]])
   if (!is.null(m)) {
     out[is.na(ab[[1]])] <- ab[[4]][is.na(ab[[1]])]
@@ -2334,7 +2339,7 @@ NULL
 
 #' @export
 sas_fn_choosec <- function(k, ..., .at = NULL) {
-  vals <- lapply(list(...), as_sas_chr)
+  vals <- lapply(list(...), auto_num_to_chr)
   ab <- rlang::exec(recycle_n, k, !!!vals)
   n <- length(ab[[1L]])
   nc <- length(vals)
@@ -2376,8 +2381,8 @@ NULL
 
 #' @export
 sas_fn_whichc <- function(x, ..., .at = NULL) {
-  vals <- lapply(list(...), as_sas_chr)
-  ab <- rlang::exec(recycle_n, as_sas_chr(x), !!!vals)
+  vals <- lapply(list(...), auto_num_to_chr)
+  ab <- rlang::exec(recycle_n, auto_num_to_chr(x), !!!vals)
   n <- length(ab[[1L]])
   if (n == 0L) {
     return(numeric())
@@ -2421,7 +2426,7 @@ sas_fn_compare <- function(a, b, mods = "", .at = NULL) {
   if (chr_any_wide(a, b)) {
     return(chr_bytes_call("compare", sys.function(), list(a, b, mods)))
   }
-  ab <- recycle_n(as_sas_chr(a), as_sas_chr(b), mods)
+  ab <- recycle_n(auto_num_to_chr(a), auto_num_to_chr(b), mods)
   x <- ab[[1]]
   y <- ab[[2]]
   md <- tolower(ab[[3]])
@@ -2591,7 +2596,7 @@ sas_fn_trim <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("trim", sys.function(), list(x), chr = TRUE))
   }
-  out <- chr_rtrim(as_sas_chr(x))
+  out <- chr_rtrim(auto_num_to_chr(x))
   out[!nzchar(out)] <- " "
   out
 }
@@ -2610,7 +2615,7 @@ sas_fn_trim <- function(x, .at = NULL) {
 NULL
 
 #' @export
-sas_fn_trimn <- function(x, .at = NULL) chr_rtrim(as_sas_chr(x))
+sas_fn_trimn <- function(x, .at = NULL) chr_rtrim(auto_num_to_chr(x))
 #' SAS `STRIP(string)`
 #'
 #' Removes leading and trailing blanks. See the [SAS documentation](https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm) (Functions and CALL Routines).
@@ -2630,7 +2635,7 @@ sas_fn_strip <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("strip", sys.function(), list(x), chr = TRUE))
   }
-  remove_blanks(as_sas_chr(x), "\\A +| +\\z", strip_both)
+  remove_blanks(auto_num_to_chr(x), "\\A +| +\\z", strip_both)
 }
 #' SAS `LEFT(string)`
 #'
@@ -2651,7 +2656,7 @@ sas_fn_left <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("left", sys.function(), list(x), chr = TRUE))
   }
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   s <- sub("^ +", "", x)
   paste0(s, strrep(" ", nchar(x) - nchar(s)))
 }
@@ -2674,7 +2679,7 @@ sas_fn_right <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("right", sys.function(), list(x), chr = TRUE))
   }
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   s <- chr_rtrim(x)
   paste0(strrep(" ", nchar(x) - nchar(s)), s)
 }
@@ -2694,7 +2699,7 @@ sas_fn_right <- function(x, .at = NULL) {
 NULL
 
 #' @export
-sas_fn_upcase <- function(x, .at = NULL) toupper(as_sas_chr(x))
+sas_fn_upcase <- function(x, .at = NULL) toupper(auto_num_to_chr(x))
 #' SAS `LOWCASE(argument)`
 #'
 #' Converts to lowercase. See the [SAS documentation](https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm) (Functions and CALL Routines).
@@ -2711,7 +2716,7 @@ sas_fn_upcase <- function(x, .at = NULL) toupper(as_sas_chr(x))
 NULL
 
 #' @export
-sas_fn_lowcase <- function(x, .at = NULL) tolower(as_sas_chr(x))
+sas_fn_lowcase <- function(x, .at = NULL) tolower(auto_num_to_chr(x))
 #' SAS `CATS(item-1 <, ..., item-n>)`
 #'
 #' Concatenates after removing leading and trailing blanks. See the [SAS documentation](https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm) (Functions and CALL Routines).
@@ -3018,7 +3023,7 @@ NULL
 # or len is invalid or past the end.
 #' @export
 sas_fn_ksubstr <- function(x, pos, len = NULL, .at = NULL) {
-  x <- as_sas_chr(x)
+  x <- auto_num_to_chr(x)
   m <- max(length(x), length(pos), length(len))
   x <- rep_len(x, m)
   pos <- rep_len(as.numeric(pos), m)
@@ -3080,8 +3085,8 @@ sas_fn_ksubstr <- function(x, pos, len = NULL, .at = NULL) {
 #' @param value The replacement string.
 #' @export
 `sas_fn_substr<-` <- function(x, pos, len = NULL, .at = NULL, value) {
-  x <- as_sas_chr(x)
-  value <- as_sas_chr(value)
+  x <- auto_num_to_chr(x)
+  value <- auto_num_to_chr(value)
   # values with bytes outside ASCII: not supported
   if (any(chr_wide(x) | chr_wide(value), na.rm = TRUE)) {
     abort_unsupported("SUBSTR on the left of = with a value that has bytes outside ASCII")
@@ -3142,7 +3147,7 @@ sas_fn_index <- function(x, s, .at = NULL) {
   if (chr_any_wide(x, s)) {
     return(chr_bytes_call("index", sys.function(), list(x, s)))
   }
-  ab <- recycle2(as_sas_chr(x), s)
+  ab <- recycle2(auto_num_to_chr(x), s)
   # one fixed search per distinct excerpt
   a <- ab[[1]]
   out <- rep(NA_real_, length(a))
@@ -3179,7 +3184,7 @@ sas_fn_indexc <- function(x, ..., .at = NULL) {
   # as its code point) per distinct set of excerpts.  A missing value is one
   # character of its own (a missing source is found only in a set with a
   # missing excerpt).
-  ab <- rlang::exec(recycle_n, as_sas_chr(x), !!!lapply(list(...), as_sas_chr))
+  ab <- rlang::exec(recycle_n, auto_num_to_chr(x), !!!lapply(list(...), auto_num_to_chr))
   n <- length(ab[[1L]])
   out <- numeric(n)
   if (n == 0L || length(ab) < 2L) {
@@ -3238,7 +3243,7 @@ sas_fn_length <- function(x, .at = NULL) {
     n <- chr_ascii1_rtrim_n(x)
     return(as.numeric(if (n < 1L) 1L else n))
   }
-  n <- chr_bytes(chr_rtrim(as_sas_chr(x)))
+  n <- chr_bytes(chr_rtrim(auto_num_to_chr(x)))
   as.numeric(pmax(n, 1L))
 }
 #' SAS `LENGTHN(string)`
@@ -3256,7 +3261,7 @@ sas_fn_length <- function(x, .at = NULL) {
 NULL
 
 #' @export
-sas_fn_lengthn <- function(x, .at = NULL) as.numeric(chr_bytes(chr_rtrim(as_sas_chr(x))))
+sas_fn_lengthn <- function(x, .at = NULL) as.numeric(chr_bytes(chr_rtrim(auto_num_to_chr(x))))
 #' SAS `KLENGTH(string)`
 #'
 #' Number of characters up to the last non-blank character. See the [SAS documentation](https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm) (Functions and CALL Routines).
@@ -3274,7 +3279,7 @@ NULL
 # Number of characters without trailing blanks; 0 for a blank value.
 #' @export
 sas_fn_klength <- function(x, .at = NULL) {
-  s <- chr_rtrim(as_sas_chr(x))
+  s <- chr_rtrim(auto_num_to_chr(x))
   wide <- chr_wide(s)
   if (any(wide)) {
     s[wide] <- chr_utf8(s[wide])
@@ -3302,7 +3307,7 @@ sas_fn_tranwrd <- function(x, from, to, .at = NULL) {
   if (chr_any_wide(x, from, to)) {
     return(chr_bytes_call("tranwrd", sys.function(), list(x, from, to), chr = TRUE))
   }
-  a <- recycle_n(as_sas_chr(x), from, to)
+  a <- recycle_n(auto_num_to_chr(x), from, to)
   # a target of zero length (not a SAS value) is an error, as before
   if (length(a[[1L]]) && any(!nzchar(a[[2L]]), na.rm = TRUE)) {
     stop("zero-length pattern", call. = FALSE)
@@ -3333,7 +3338,7 @@ NULL
 
 #' @export
 sas_fn_coalescec <- function(..., .at = NULL) {
-  parts <- lapply(list(...), as_sas_chr)
+  parts <- lapply(list(...), auto_num_to_chr)
   n <- max(lengths(parts))
   parts <- lapply(parts, rep_len, n)
   # every argument is text
@@ -3376,7 +3381,7 @@ sas_fn_reverse <- function(x, .at = NULL) {
   if (chr_any_wide(x)) {
     return(chr_bytes_call("reverse", sys.function(), list(x), chr = TRUE))
   }
-  s <- as_sas_chr(x)
+  s <- auto_num_to_chr(x)
   if (!length(s)) {
     return(character())
   }
