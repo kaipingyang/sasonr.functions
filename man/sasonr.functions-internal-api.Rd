@@ -8,6 +8,7 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
+\alias{as_sas_chr}
 \alias{best_values}
 \alias{bits_identical}
 \alias{by_keys_change}
@@ -38,6 +39,7 @@
 \alias{display_fixed}
 \alias{display_round_text}
 \alias{display_round_v}
+\alias{constant_operand}
 \alias{eft_two_prod}
 \alias{eft_two_sum}
 \alias{err_fns}
@@ -80,6 +82,8 @@
 \alias{has_subnormal}
 \alias{haven_tagged_missing}
 \alias{infmt_default_w}
+\alias{fn_sashelp_has}
+\alias{hex_to_str}
 \alias{infmt_known}
 \alias{interval_narrow}
 \alias{interval_or_fail}
@@ -116,6 +120,7 @@
 \alias{sas_known_function}
 \alias{sas_missing_vec}
 \alias{sas_order}
+\alias{sas_num_literal}
 \alias{scan_default_dlm}
 \alias{src_utf8}
 \alias{stats_finite_check}
@@ -136,7 +141,12 @@
 \alias{var_info_fns}
 \alias{with_fmt_catalog}
 \alias{work_stage}
+\alias{work_view_names}
 \alias{call_sort_cells}
+\alias{proc_stat_check}
+\alias{sort_heap_exact}
+\alias{sort_heap_perm_ranks}
+\alias{sort_heap_small_max}
 \title{Internal function-layer API used by sasonr}
 \description{
 These internal functions and objects are exported only because the

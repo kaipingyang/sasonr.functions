@@ -48,6 +48,79 @@ sas_parse_dt_literal <- function(text, kind) {
   )
 }
 
+# Numeric and hexadecimal literal conversions.  The same functions serve the
+# DATA step parser and the PROC SQL parser; the messages and classes are the
+# parser's syntax conditions.
+
+sas_num_literal <- function(v, line = NULL) {
+  val <- as.numeric(v)
+  if (is.infinite(val)) {
+    abort_syntax(paste0("Invalid number ", v), line)
+  }
+  if (val != 0 && abs(val) < .Machine$double.xmin) {
+    abort_syntax(paste0("Invalid number ", v), line)
+  }
+  val
+}
+
+hex_to_str <- function(h, line = NULL, literal = NULL) {
+  h <- gsub(" ", "", h, fixed = TRUE)
+  if (nchar(h) %% 2 != 0 || grepl("[^0-9A-Fa-f]", h)) {
+    if (is.null(literal)) {
+      literal <- paste0("'", h, "'x")
+    }
+    abort_syntax(paste0("Invalid hexadecimal constant string ", literal, "."), line)
+  }
+  bytes <- strtoi(substring(h, seq(1, nchar(h), 2), seq(2, nchar(h), 2)), 16L)
+  # an R string cannot hold the byte 00
+  if (any(bytes == 0L)) {
+    abort_unsupported("a hexadecimal constant with the byte 00", line)
+  }
+  rawToChar(as.raw(bytes))
+}
+
+# The expression node of a constant read by parse_sas_constant(), with its
+# value: `dt_value`, when the caller has already validated and converted a
+# date, time or datetime constant before the token is read.
+constant_operand <- function(k, dt_value = NULL) {
+  line <- k$line
+  col <- k$col
+  switch(
+    k$kind,
+    num = list(
+      node = "num",
+      value = sas_num_literal(k$text, line),
+      text = k$text,
+      kind = "num",
+      line = line,
+      col = col
+    ),
+    str = list(node = "str", value = k$text, line = line, col = col),
+    missing = list(node = "missing", code = k$text, line = line, col = col),
+    hexstr = list(
+      node = "str",
+      value = hex_to_str(k$text, line, paste0("'", k$text, "'x")),
+      line = line
+    ),
+    {
+      if (is.null(dt_value)) {
+        dt_value <- sas_parse_dt_literal(k$text, k$kind)
+        if (is.na(dt_value)) {
+          abort_syntax(paste0("invalid ", k$kind, " constant '", k$text, "'"), line)
+        }
+      }
+      list(
+        node = "num",
+        value = dt_value,
+        text = k$text,
+        kind = k$kind,
+        line = line,
+        col = col
+      )
+    }
+  )
+}
+
 to_date <- function(x) sas_epoch + floor(x)
 
 # SAS calendar ------------------------------------------------------------------

@@ -4,9 +4,9 @@
 \alias{sas_fn_symget}
 \title{SAS \code{SYMGET(argument)}}
 \arguments{
-\item{symtab}{Macro symbol table to look the variable up in (an environment or macro session supplied by the generated code; not part of the SAS syntax).}
-
 \item{name}{Character name of the macro variable, not case sensitive; trailing blanks are ignored. A blank or invalid name gives a blank result with a note in the log.}
+
+\item{symtab}{Macro variable values: a named character vector, a list or an environment. The caller resolves the scope (local before global); the names may be any case.}
 
 \item{.at}{Source position \code{c(line, column)} of the call, used in log
 NOTEs. Set by translated code; leave \code{NULL} when writing code by hand.}
@@ -18,7 +18,7 @@ A vector with one result per element (arguments are recycled), as the SAS functi
 Value of a macro variable at run time. See the \href{https://documentation.sas.com/doc/en/lefunctionsref/9.4/titlepage.htm}{SAS documentation} (Functions and CALL Routines).
 }
 \section{Differences from R}{
- Reads the macro symbol table of the running SAS program.
+ Reads macro variable values the caller supplies; the caller resolves the scope.
 }
 
 \section{Character NA}{
@@ -28,15 +28,19 @@ Value of a macro variable at run time. See the \href{https://documentation.sas.c
 \examples{
 # SYMGET: each call is explained above it and followed by its result
 
-# SYMGET returns the value of the macro variable mv, which was set with a LET
-# statement.
-sas_fn_symget(list2env(list(mv = "hello")), "mv") # symget('mv') = "hello"
+# SYMGET returns the value of the macro variable mv, supplied by the caller.
+sas_fn_symget("mv", c(mv = "hello")) # symget('mv') = "hello"
 
 # Macro variable names are not case sensitive.
-sas_fn_symget(list2env(list(mv = "hello")), "MV") # symget('MV') = "hello"
+sas_fn_symget("MV", list(mv = "hello")) # symget('MV') = "hello"
+
+# The caller resolves the scope: an environment of values works as well.
+values <- new.env(parent = emptyenv())
+values$mv <- "hello"
+sas_fn_symget("mv", values) # symget('mv') = "hello"
 
 # A name with a leading blank is invalid, so the result is blank (with a note
 # in the log).
-sas_fn_symget(list2env(list(mv = "hello")), " mv ") # symget(' mv ') = ""
+sas_fn_symget(" mv ", c(mv = "hello")) # symget(' mv ') = ""
 }
 \concept{macro functions}

@@ -661,58 +661,6 @@ substr_impl <- function(x, pos, len, .at, fname, where = FALSE) {
   out
 }
 
-sas_exist_one <- function(nm, type, .work, .at) {
-  nm <- trimws(nm)
-  if (is.na(nm) || !nzchar(nm)) {
-    abort_unsupported("EXIST() of a missing or blank member name (not supported)")
-  }
-  # an explicit TYPE='ANY' is not a valid member type: EXIST returns 0
-  if (!is.na(type) && identical(type, "ANY")) {
-    return(0)
-  }
-  if (!is.na(type) && !identical(type, "DATA")) {
-    abort_unsupported(paste0("EXIST() with TYPE='", type, "' (only DATA is supported)"))
-  }
-  dot <- regexpr("\\.", nm)
-  if (dot > 0) {
-    lib <- tolower(substr(nm, 1L, dot - 1L))
-    mem <- substr(nm, dot + 1L, nchar(nm))
-  } else {
-    lib <- "work"
-    mem <- nm
-  }
-  mem <- tolower(trimws(mem))
-  if (!nzchar(mem)) {
-    abort_unsupported("EXIST() with an empty member name (not supported)")
-  }
-  if (lib %in% c("work", "w")) {
-    if (is.null(.work)) {
-      abort_unsupported("EXIST() outside a DATA step environment")
-    }
-    return(as.numeric(mem %in% tolower(work_view_names(.work))))
-  }
-  if (lib == "sashelp") {
-    # a member missing from the SASHELP directory may still be a SASHELP
-    # member: only a member found there answers (1)
-    if (fn_sashelp_has(mem)) {
-      return(1)
-    }
-    abort_unsupported(paste0(
-      "EXIST('SASHELP.",
-      toupper(mem),
-      "'): the member is not in the SASHELP directory ",
-      "(EXIST cannot tell whether it is a SASHELP member)"
-    ))
-  }
-  abort_unsupported(paste0(
-    "EXIST('",
-    toupper(lib),
-    ".",
-    toupper(mem),
-    "') for a library other than WORK or SASHELP (not supported)"
-  ))
-}
-
 rev_bytes_vec <- function(s, lens) {
   total <- sum(as.numeric(lens))
   if (total <= 6.4e7) {

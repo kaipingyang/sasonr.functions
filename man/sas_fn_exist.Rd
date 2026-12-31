@@ -8,7 +8,7 @@
 
 \item{type}{Argument \code{type} of the SAS function.}
 
-\item{.work}{The WORK library to look in: an environment whose objects are the WORK data sets (for example \code{list2env(res$work)} for a result \code{res} of \code{sas_run()}; translated code passes the one of the running program). Without it a WORK member fails loud; SASHELP members are looked up in the SASHELP directory.}
+\item{members}{Existing members: a character vector of \code{LIB.MEMBER} names (upper case), or a function(name, type) returning TRUE/FALSE. A member name without a library is in WORK.}
 
 \item{.at}{Source position \code{c(line, column)} of the call, used in log
 NOTEs. Set by translated code; leave \code{NULL} when writing code by hand.}
@@ -28,12 +28,14 @@ Whether a SAS library member exists (1) or not (0). See the \href{https://docume
 }
 
 \examples{
-# EXIST() looks in the WORK environment passed as .work. The data set is
-# invented.
-work <- new.env(parent = emptyenv())
-work$mydata <- data.frame(x = 1)
-sas_fn_exist("mydata", .work = work)
-sas_fn_exist("missing", .work = work)
+# EXIST() asks the membership source the caller supplies. The member names
+# are LIB.MEMBER, upper case.
+members <- c("WORK.MYDATA")
+sas_fn_exist("mydata", members = members)
+sas_fn_exist("missing", members = members)
+
+# The membership source can also be a function(name, type) returning TRUE/FALSE.
+sas_fn_exist("work.mydata", members = function(name, type) name == "WORK.MYDATA")
 }
 \seealso{
 Other special functions:

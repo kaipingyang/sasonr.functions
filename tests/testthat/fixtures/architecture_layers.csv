@@ -34,6 +34,8 @@ missing.R,fn
 operators.R,fn
 registry.R,fn
 rounding.R,fn
+proc_stats_registry.R,fn
+sort_heap.R,fn
 stats_exact.R,fn
 stmt_array.R,fn
 stmt_retain.R,fn
