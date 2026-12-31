@@ -232,6 +232,9 @@ reference:
   - sas_add
   - sas_concat
   - sas_as_char
+- title: Data set descriptors
+  contents:
+  - sas_descriptor
 - title: IF-THEN/ELSE, BY groups, RETAIN and LAG
   contents:
   - sas_if_else
