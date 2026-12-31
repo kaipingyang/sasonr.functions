@@ -140,6 +140,10 @@
 \alias{with_fmt_catalog}
 \alias{work_stage}
 \alias{call_sort_cells}
+\alias{proc_stat_check}
+\alias{sort_heap_exact}
+\alias{sort_heap_perm_ranks}
+\alias{sort_heap_small_max}
 \title{Internal function-layer API used by sasonr}
 \description{
 These internal functions and objects are exported only because the

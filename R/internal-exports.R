@@ -35,6 +35,7 @@
 #' @aliases text_pad_left text_pad_right truth unit_decimal user_fmt var_info_fns
 #' @aliases with_fmt_catalog work_stage
 #' @aliases call_sort_cells
+#' @aliases proc_stat_check sort_heap_exact sort_heap_perm_ranks sort_heap_small_max
 #' @keywords internal
 NULL
 
@@ -183,4 +184,8 @@ NULL
 #' @export var_info_fns
 #' @export with_fmt_catalog
 #' @export work_stage
+#' @export proc_stat_check
+#' @export sort_heap_exact
+#' @export sort_heap_perm_ranks
+#' @export sort_heap_small_max
 NULL

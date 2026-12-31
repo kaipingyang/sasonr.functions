@@ -1,6 +1,6 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 145 names: 121 functions, 24 objects. call_sort_cells is the extra
-# internal export used by core codegen; the other 144 are the
+# 149 names: 124 functions, 25 objects. call_sort_cells is the extra
+# internal export used by core codegen; the other 148 are the
 # function-layer API imported by core.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
@@ -109,6 +109,7 @@ op_div
 op_neg
 op_pow
 precision_level
+proc_stat_check
 precision_option
 putn_check
 putn_spec
@@ -138,6 +139,9 @@ sas_num_literal
 sas_parse_dt_literal
 sas_rt_chr_arg
 scan_default_dlm
+sort_heap_exact
+sort_heap_perm_ranks
+sort_heap_small_max
 src_utf8
 stats_finite_check
 stats_fma_range_ok
