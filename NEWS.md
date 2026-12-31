@@ -1,5 +1,9 @@
 # sasonr.functions (development version)
 
+## sasonr.functions 0.0.0.9007
+
+* Documentation: the NEWS entry of 0.0.0.9006 marks its additions as internal API.
+
 ## sasonr.functions 0.0.0.9006
 
 ### Breaking changes
@@ -9,18 +13,14 @@
   environment of macro values; `sas_fn_exist(name, type, members)` reads a
   character vector of `LIB.MEMBER` names or a `function(name, type)`.
 
-### New features
+### Internal
 
-* `sas_descriptor`, the S7 class of the descriptor information of a data set
-  (variable names, types, lengths, formats, informats, labels and sort
-  information), with the `descriptor_*()` helpers to build, convert and check
-  it.
-* Conversions of numeric and hexadecimal constants (`sas_num_literal()`,
-  `hex_to_str()`) and the constant nodes of expressions
-  (`constant_operand()`).
-* The PROC statistics registry and its check (`proc_stat_check()`).
-* The stable sort kernel used by PROC SORT and PROC SQL
-  (`sort_heap_exact()`, `sort_heap_perm_ranks()`).
+* The internal API that sasonr imports gains the descriptor class
+  `sas_descriptor` with its `descriptor_*()` helpers, the constant
+  conversions (`sas_num_literal()`, `hex_to_str()`, `constant_operand()`), the
+  PROC statistics check (`proc_stat_check()`) and the stable sort kernel
+  (`sort_heap_exact()`, `sort_heap_perm_ranks()`). These are exported for
+  sasonr only and are not meant to be called directly.
 
 ## sasonr.functions 0.0.0.9002
 
