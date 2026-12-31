@@ -1,5 +1,10 @@
 # sasonr.functions (development version)
 
+* Internal: `sas_settings` (an S7 settings value object with typed properties
+  and a validator) and `err_message_lines` and the default settings helpers
+  join the internal API
+  from the core package (spec 29 phase A7).
+
 * `sas_descriptor` now carries the data set attributes `memlabel` and
   `typemem` and the sort state (`sortedby`, `sort_known`, `sort_validated`);
   `sas_descriptor(data)` reads label and type attributes from the data

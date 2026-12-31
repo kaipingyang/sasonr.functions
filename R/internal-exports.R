@@ -9,6 +9,8 @@
 #'
 #' @name sasonr.functions-internal-api
 #' @aliases .fn_sink .fn_state STD_CUT_KEEP abort_subnormal ascii_lower ascii_upper
+#' @aliases err_message_lines sas_settings
+#' @aliases settings_default_center settings_default_formdlim settings_default_titles
 #' @aliases auto_num_to_chr
 #' @aliases best_values bits_identical by_keys_change case_col case_scope char_fmt_names
 #' @aliases char_informats char_pad_ascii char_value chars_of chr_any_wide chr_blank_na
@@ -204,4 +206,9 @@ NULL
 #' @export descriptor_known
 #' @export descriptor_meta
 #' @export new_descriptor
+#' @export err_message_lines
+#' @export sas_settings
+#' @export settings_default_center
+#' @export settings_default_titles
+#' @export settings_default_formdlim
 NULL

@@ -8,6 +8,11 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
+\alias{err_message_lines}
+\alias{sas_settings}
+\alias{settings_default_center}
+\alias{settings_default_formdlim}
+\alias{settings_default_titles}
 \alias{auto_num_to_chr}
 \alias{best_values}
 \alias{bits_identical}
