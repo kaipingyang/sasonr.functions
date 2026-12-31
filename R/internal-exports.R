@@ -39,6 +39,8 @@
 #' @aliases work_view_names
 #' @aliases call_sort_cells
 #' @aliases proc_stat_check sort_heap_exact sort_heap_perm_ranks sort_heap_small_max
+#' @aliases descriptor_abort descriptor_assert descriptor_default descriptor_from_df
+#' @aliases descriptor_from_meta descriptor_known descriptor_meta sas_descriptor
 #' @keywords internal
 NULL
 
@@ -194,4 +196,12 @@ NULL
 #' @export sort_heap_exact
 #' @export sort_heap_perm_ranks
 #' @export sort_heap_small_max
+#' @export descriptor_abort
+#' @export descriptor_assert
+#' @export descriptor_default
+#' @export descriptor_from_df
+#' @export descriptor_from_meta
+#' @export descriptor_known
+#' @export descriptor_meta
+#' @export sas_descriptor
 NULL

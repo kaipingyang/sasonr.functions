@@ -1,5 +1,9 @@
 # sasonr.functions (development version)
 
+* The S7 descriptor class (formerly `sas_layout` in the core) is now
+  `sas_descriptor`, with the `descriptor_*` conversion, default and check
+  helpers.
+
 ## sasonr.functions 0.0.0.9002
 
 * Broader function-layer test coverage for functions, formats and rounding.
