@@ -137,7 +137,7 @@ test_that("sas_descriptor(data) reads the column attributes", {
   expect_identical(d@memlabel, "Data label")
   expect_identical(d@typemem, "TYPE")
   expect_true(d@sort_known)
-  expect_true(d@sort_validated)
+  expect_false(d@sort_validated)
   expect_identical(d@sortedby$vars, "b")
   attr(df, "sasonr.sortedby") <- list(unknown = TRUE)
   d <- sas_descriptor(df)

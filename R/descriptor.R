@@ -276,8 +276,9 @@ descriptor_fmt_haven <- function(hm, what, col) {
 #' `sasonr.length` attribute says otherwise. Labels and formats are read from
 #' the column attributes (`label`, `format.sas` / `haven_meta`,
 #' `sasonr.informat`). The data set attributes are read too (`label` and
-#' `sasonr.typemem`); a `sasonr.sortedby` list sets `sortedby` and
-#' `sort_validated`, `list(unknown = TRUE)` sets `sort_known = FALSE`.
+#' `sasonr.typemem`); a `sasonr.sortedby` list sets `sortedby` and leaves
+#' `sort_validated` FALSE (a sort claimed on a data frame is not validated),
+#' `list(unknown = TRUE)` sets `sort_known = FALSE`.
 #'
 #' @param data A data frame.
 #' @return A `sas_descriptor` S7 object.
@@ -325,7 +326,6 @@ sas_descriptor <- function(data) {
       sort_known <- FALSE
     } else {
       sortedby <- sb
-      sort_validated <- TRUE
     }
   }
   n <- length(data)
