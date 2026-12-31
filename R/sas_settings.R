@@ -33,7 +33,9 @@ settings_default_formdlim <- function() {
 }
 
 # Validate the nine field values of a settings list; returns NULL or the
-# error message without prefix (message texts kept from core settings.R).
+# error message without prefix. Field checks cover shape and option value
+# domains; renderer layout limits (such as FORMDLIM width) stay with the
+# listing renderer so the value object never rejects a session value early.
 sas_settings_fields_msg <- function(v) {
   ls <- v$linesize
   if (!is.integer(ls) || length(ls) != 1L || is.na(ls) || ls < 64L || ls > 256L) {
@@ -52,8 +54,8 @@ sas_settings_fields_msg <- function(v) {
   if (!rlang::is_bool(v$center)) {
     return("`center` must be TRUE or FALSE")
   }
-  if (!rlang::is_string(v$formdlim) || nchar(v$formdlim) > 1L) {
-    return("`formdlim` must be \"\" or one character")
+  if (!rlang::is_string(v$formdlim)) {
+    return("`formdlim` must be one string")
   }
   if (!rlang::is_bool(v$ods_trace)) {
     return("`ods_trace` must be TRUE or FALSE")
