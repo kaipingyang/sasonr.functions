@@ -25,3 +25,31 @@ test_that("hexadecimal literals decode bytes and keep their checks", {
     "Unsupported: a hexadecimal constant with the byte 00 (SAS line 2)"
   )
 })
+
+test_that("constant_operand builds the parser nodes", {
+  expect_identical(
+    constant_operand(list(kind = "num", text = "1.5", line = 1L, col = 2L)),
+    list(node = "num", value = 1.5, text = "1.5", kind = "num", line = 1L, col = 2L)
+  )
+  expect_identical(
+    constant_operand(list(kind = "str", text = "x", line = 1L, col = 2L)),
+    list(node = "str", value = "x", line = 1L, col = 2L)
+  )
+  expect_identical(
+    constant_operand(list(kind = "missing", text = ".A", line = 1L, col = 2L)),
+    list(node = "missing", code = ".A", line = 1L, col = 2L)
+  )
+  expect_identical(
+    constant_operand(list(kind = "hexstr", text = "41", line = 1L, col = 2L)),
+    list(node = "str", value = "A", line = 1L)
+  )
+  expect_identical(
+    constant_operand(list(kind = "date", text = "01JAN1960", line = 1L, col = 2L)),
+    list(node = "num", value = 0, text = "01JAN1960", kind = "date", line = 1L, col = 2L)
+  )
+  e <- tryCatch(
+    constant_operand(list(kind = "date", text = "bad", line = 1L, col = 2L)),
+    error = identity
+  )
+  expect_match(conditionMessage(e), "invalid date constant 'bad'")
+})

@@ -1,6 +1,6 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 144 names: 120 functions, 24 objects. call_sort_cells is the extra
-# internal export used by core codegen; the other 143 are the
+# 145 names: 121 functions, 24 objects. call_sort_cells is the extra
+# internal export used by core codegen; the other 144 are the
 # function-layer API imported by core.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
@@ -13,6 +13,7 @@
 #   (NOTEs and the error for a character format on a number), which the
 #   display layer must not inherit.
 call_sort_cells
+constant_operand
 .fn_sink
 .fn_state
 STD_CUT_KEEP

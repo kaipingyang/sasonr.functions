@@ -38,6 +38,7 @@
 \alias{display_fixed}
 \alias{display_round_text}
 \alias{display_round_v}
+\alias{constant_operand}
 \alias{eft_two_prod}
 \alias{eft_two_sum}
 \alias{err_fns}

@@ -14,6 +14,7 @@
 #' @aliases chr_bytes chr_bytes_set chr_distinct chr_distinct_map chr_rtrim chr_rtrim_cols
 #' @aliases chr_wide chr_wide_data_fns chr_wide_gate chr_wide_ok_fns class_chars cond_arg_names
 #' @aliases cond_helper_names cond_keeps construct_fns display_fixed display_round_text display_round_v
+#' @aliases constant_operand
 #' @aliases eft_two_prod eft_two_sum err_fns feature_check feature_contexts feature_gated
 #' @aliases feature_precision feature_status feature_status_text fixed_body fma_bad fma_raw
 #' @aliases fmt17 fmt_base_name fmt_catalog fmt_d fmt_d_column fmt_known
@@ -74,6 +75,7 @@ NULL
 #' @export display_fixed
 #' @export display_round_text
 #' @export display_round_v
+#' @export constant_operand
 #' @export eft_two_prod
 #' @export eft_two_sum
 #' @export err_fns
