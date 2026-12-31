@@ -19,7 +19,9 @@ its \code{sasonr.length} attribute, or is the longest value in bytes when the
 attribute is absent; a numeric column has length 8 unless its
 \code{sasonr.length} attribute says otherwise. Labels and formats are read from
 the column attributes (\code{label}, \code{format.sas} / \code{haven_meta},
-\code{sasonr.informat}).
+\code{sasonr.informat}). The data set attributes are read too (\code{label} and
+\code{sasonr.typemem}); a \code{sasonr.sortedby} list sets \code{sortedby} and
+\code{sort_validated}, \code{list(unknown = TRUE)} sets \code{sort_known = FALSE}.
 }
 \examples{
 df <- data.frame(USUBJID = c("01", "02"), AGE = c(30, 41))

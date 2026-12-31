@@ -23,6 +23,10 @@ test_that("sas_descriptor validates its variables", {
   expect_error(bad(types = c("num", "date")), "num")
   expect_error(bad(names = c("a", "a")), "unique")
   expect_error(bad(labels = list("x")), "one entry per variable")
+  expect_error(bad(memlabel = c("x", "y")), "memlabel")
+  expect_error(bad(sort_known = NA), "sort_known")
+  expect_error(bad(sort_known = FALSE, sortedby = list(vars = "a")), "sortedby")
+  expect_error(bad(sortedby = NULL, sort_validated = TRUE), "sort_validated")
   expect_false(descriptor_known("not a descriptor"))
 })
 
@@ -36,6 +40,22 @@ test_that("descriptor_meta() and descriptor_from_meta() keep the metadata", {
     labels = list(g = "Group"),
     disp = list(g = "G", x = "x")
   )
+  expect_identical(descriptor_meta(descriptor_from_meta(m)), m)
+
+  m$memlabel <- "Data label"
+  m$typemem <- "DATA"
+  m$sortedby <- list(
+    vars = c("g", "x"),
+    descending = c(FALSE, TRUE),
+    nodupkey = FALSE,
+    noduprec = FALSE
+  )
+  m$sort_trust <- TRUE
+  expect_identical(descriptor_meta(descriptor_from_meta(m)), m)
+
+  m$sortedby_unknown <- TRUE
+  m$sortedby <- NULL
+  m$sort_trust <- NULL
   expect_identical(descriptor_meta(descriptor_from_meta(m)), m)
 })
 
@@ -104,6 +124,25 @@ test_that("sas_descriptor(data) reads the column attributes", {
   expect_identical(d@formats[[1]]$text, "$char8.")
   expect_identical(d@formats[[2]]$text, "date9.")
   expect_null(d@formats[[3]])
+  expect_null(d@sortedby)
+  attr(df, "label") <- "Data label"
+  attr(df, "sasonr.typemem") <- "TYPE"
+  attr(df, "sasonr.sortedby") <- list(
+    vars = "b",
+    descending = FALSE,
+    nodupkey = FALSE,
+    noduprec = FALSE
+  )
+  d <- sas_descriptor(df)
+  expect_identical(d@memlabel, "Data label")
+  expect_identical(d@typemem, "TYPE")
+  expect_true(d@sort_known)
+  expect_true(d@sort_validated)
+  expect_identical(d@sortedby$vars, "b")
+  attr(df, "sasonr.sortedby") <- list(unknown = TRUE)
+  d <- sas_descriptor(df)
+  expect_false(d@sort_known)
+  expect_false(d@sort_validated)
   expect_null(d@sortedby)
   expect_error(sas_descriptor("a"), "data frame")
 })

@@ -1,5 +1,10 @@
 # sasonr.functions (development version)
 
+* `sas_descriptor` now carries the data set attributes `memlabel` and
+  `typemem` and the sort state (`sortedby`, `sort_known`, `sort_validated`);
+  `sas_descriptor(data)` reads label, type and sort attributes from the
+  data frame.
+
 ## sasonr.functions 0.0.0.9008
 
 ### Breaking changes

@@ -24,8 +24,17 @@ new_descriptor <- S7::new_class(
     informats = S7::class_list,
     # one entry per variable: the label, or NULL
     labels = S7::class_list,
+    # data set attributes ([doc] PROC CONTENTS "Data Set Type" and "Label";
+    # DICTIONARY.TABLES MEMLABEL/TYPE)
+    memlabel = S7::new_property(S7::class_character, default = ""),
+    typemem = S7::new_property(S7::class_character, default = ""),
     # the sort information (vars, descending, nodupkey, noduprec), or NULL
-    sortedby = NULL | S7::class_list
+    # ([doc] PROC CONTENTS "Sortedby"; dataset_options.md SORTEDBY=)
+    sortedby = S7::new_property(NULL | S7::class_list, default = NULL),
+    # [doc] PROC CONTENTS "Sorted" and "Validated"; sort_known = FALSE is the
+    # explicit unknown state (contents_sortinfo_gap.md, measured)
+    sort_known = S7::new_property(S7::class_logical, default = TRUE),
+    sort_validated = S7::new_property(S7::class_logical, default = FALSE)
   ),
   validator = function(self) {
     n <- length(self@names)
@@ -55,6 +64,28 @@ new_descriptor <- S7::new_class(
     }
     if (any(self@lengths[!num] < 1L | self@lengths[!num] > 32767L)) {
       return("a character variable has a length of 1 to 32767 bytes")
+    }
+    if (!rlang::is_string(self@memlabel) || is.na(self@memlabel)) {
+      return("@memlabel must be one string")
+    }
+    if (!rlang::is_string(self@typemem) || is.na(self@typemem)) {
+      return("@typemem must be one string")
+    }
+    if (
+      !is.logical(self@sort_known) ||
+        length(self@sort_known) != 1L ||
+        is.na(self@sort_known) ||
+        !is.logical(self@sort_validated) ||
+        length(self@sort_validated) != 1L ||
+        is.na(self@sort_validated)
+    ) {
+      return("@sort_known and @sort_validated must be one logical each")
+    }
+    if (!isTRUE(self@sort_known) && !is.null(self@sortedby)) {
+      return("@sortedby must be NULL when @sort_known is FALSE")
+    }
+    if (is.null(self@sortedby) && isTRUE(self@sort_validated)) {
+      return("@sort_validated cannot be TRUE without @sortedby")
     }
     NULL
   }
@@ -89,7 +120,11 @@ descriptor_from_meta <- function(m) {
     formats = per(m$formats),
     informats = per(m$informats),
     labels = per(m$labels),
-    sortedby = m[["sortedby", exact = TRUE]]
+    memlabel = as.character(m$memlabel %||% ""),
+    typemem = as.character(m$typemem %||% ""),
+    sortedby = m[["sortedby", exact = TRUE]],
+    sort_known = !isTRUE(m$sortedby_unknown),
+    sort_validated = isTRUE(m$sort_trust) && !is.null(m[["sortedby", exact = TRUE]])
   )
 }
 
@@ -106,8 +141,20 @@ descriptor_meta <- function(l) {
     labels = Filter(Negate(is.null), named(l@labels)),
     disp = named(as.list(l@disp))
   )
+  if (nzchar(l@memlabel)) {
+    m$memlabel <- l@memlabel
+  }
+  if (nzchar(l@typemem)) {
+    m$typemem <- l@typemem
+  }
   if (!is.null(l@sortedby)) {
     m$sortedby <- l@sortedby
+  }
+  if (!isTRUE(l@sort_known)) {
+    m$sortedby_unknown <- TRUE
+  }
+  if (isTRUE(l@sort_validated)) {
+    m$sort_trust <- TRUE
   }
   m
 }
@@ -228,7 +275,9 @@ descriptor_fmt_haven <- function(hm, what, col) {
 #' attribute is absent; a numeric column has length 8 unless its
 #' `sasonr.length` attribute says otherwise. Labels and formats are read from
 #' the column attributes (`label`, `format.sas` / `haven_meta`,
-#' `sasonr.informat`).
+#' `sasonr.informat`). The data set attributes are read too (`label` and
+#' `sasonr.typemem`); a `sasonr.sortedby` list sets `sortedby` and
+#' `sort_validated`, `list(unknown = TRUE)` sets `sort_known = FALSE`.
 #'
 #' @param data A data frame.
 #' @return A `sas_descriptor` S7 object.
@@ -247,6 +296,37 @@ sas_descriptor <- function(data) {
       "The column names must be unique (they are compared in lower case).",
       class = "sasonr_error"
     )
+  }
+  memlabel <- attr(data, "label", exact = TRUE)
+  if (!is.null(memlabel)) {
+    if (!is.character(memlabel) || length(memlabel) != 1L || is.na(memlabel)) {
+      rlang::abort("the data set label is not a single string", class = "sasonr_attr_invalid")
+    }
+  } else {
+    memlabel <- ""
+  }
+  typemem <- attr(data, "sasonr.typemem", exact = TRUE)
+  if (!is.null(typemem)) {
+    if (!is.character(typemem) || length(typemem) != 1L || is.na(typemem)) {
+      rlang::abort("the data set type is not a single string", class = "sasonr_attr_invalid")
+    }
+  } else {
+    typemem <- ""
+  }
+  sb <- attr(data, "sasonr.sortedby", exact = TRUE)
+  sortedby <- NULL
+  sort_known <- TRUE
+  sort_validated <- FALSE
+  if (!is.null(sb)) {
+    if (!is.list(sb)) {
+      rlang::abort("the sort attribute is not a list", class = "sasonr_attr_invalid")
+    }
+    if (identical(sb, list(unknown = TRUE))) {
+      sort_known <- FALSE
+    } else {
+      sortedby <- sb
+      sort_validated <- TRUE
+    }
   }
   n <- length(data)
   types <- character(n)
@@ -346,6 +426,10 @@ sas_descriptor <- function(data) {
     formats = formats,
     informats = informats,
     labels = labels,
-    sortedby = NULL
+    memlabel = memlabel,
+    typemem = typemem,
+    sortedby = sortedby,
+    sort_known = sort_known,
+    sort_validated = sort_validated
   )
 }
