@@ -48,6 +48,39 @@ sas_parse_dt_literal <- function(text, kind) {
   )
 }
 
+# Numeric and hexadecimal literal conversions.  The same functions serve the
+# DATA step parser and the PROC SQL parser; the messages and classes are the
+# parser's syntax conditions.
+
+#' @keywords internal
+sas_num_literal <- function(v, line = NULL) {
+  val <- as.numeric(v)
+  if (is.infinite(val)) {
+    abort_syntax(paste0("Invalid number ", v), line)
+  }
+  if (val != 0 && abs(val) < .Machine$double.xmin) {
+    abort_syntax(paste0("Invalid number ", v), line)
+  }
+  val
+}
+
+#' @keywords internal
+hex_to_str <- function(h, line = NULL, literal = NULL) {
+  h <- gsub(" ", "", h, fixed = TRUE)
+  if (nchar(h) %% 2 != 0 || grepl("[^0-9A-Fa-f]", h)) {
+    if (is.null(literal)) {
+      literal <- paste0("'", h, "'x")
+    }
+    abort_syntax(paste0("Invalid hexadecimal constant string ", literal, "."), line)
+  }
+  bytes <- strtoi(substring(h, seq(1, nchar(h), 2), seq(2, nchar(h), 2)), 16L)
+  # an R string cannot hold the byte 00
+  if (any(bytes == 0L)) {
+    abort_unsupported("a hexadecimal constant with the byte 00", line)
+  }
+  rawToChar(as.raw(bytes))
+}
+
 to_date <- function(x) sas_epoch + floor(x)
 
 # SAS calendar ------------------------------------------------------------------

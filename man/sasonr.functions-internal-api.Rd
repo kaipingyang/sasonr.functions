@@ -80,6 +80,7 @@
 \alias{has_subnormal}
 \alias{haven_tagged_missing}
 \alias{infmt_default_w}
+\alias{hex_to_str}
 \alias{infmt_known}
 \alias{interval_narrow}
 \alias{interval_or_fail}
@@ -116,6 +117,7 @@
 \alias{sas_known_function}
 \alias{sas_missing_vec}
 \alias{sas_order}
+\alias{sas_num_literal}
 \alias{scan_default_dlm}
 \alias{src_utf8}
 \alias{stats_finite_check}
