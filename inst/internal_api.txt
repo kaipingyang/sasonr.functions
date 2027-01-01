@@ -1,5 +1,5 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 165 names.
+# 171 names.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
 .fn_sink
@@ -44,14 +44,19 @@ descriptor_default
 descriptor_from_df
 descriptor_from_meta
 descriptor_known
+descriptor_lookup
 descriptor_meta
+descriptor_value
 display_fixed
 display_round_text
 display_round_v
+ds_in_plan
+ds_item_text
 eft_two_prod
 eft_two_sum
 err_fns
 err_message_lines
+expand_numbered_range
 feature_check
 feature_contexts
 feature_gated
@@ -123,6 +128,7 @@ registry_arg_types_raw
 registry_cache
 registry_defw
 registry_row
+resolve_ds_items
 same_value
 sas_cmp
 sas_descriptor

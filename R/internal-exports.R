@@ -9,6 +9,7 @@
 #'
 #' @name sasonr.functions-internal-api
 #' @aliases .fn_sink .fn_state STD_CUT_KEEP abort_subnormal ascii_lower ascii_upper
+#' @aliases descriptor_lookup descriptor_value ds_in_plan resolve_ds_items ds_item_text expand_numbered_range
 #' @aliases err_message_lines sas_settings
 #' @aliases settings_default_center settings_default_formdlim settings_default_titles
 #' @aliases auto_num_to_chr
@@ -44,6 +45,12 @@
 #' @aliases descriptor_abort descriptor_assert descriptor_default descriptor_from_df
 #' @aliases descriptor_from_meta descriptor_known descriptor_meta new_descriptor
 #' @keywords internal
+#' @export descriptor_lookup
+#' @export descriptor_value
+#' @export ds_in_plan
+#' @export resolve_ds_items
+#' @export ds_item_text
+#' @export expand_numbered_range
 NULL
 
 #' @export call_sort_cells

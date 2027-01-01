@@ -433,3 +433,140 @@ sas_descriptor <- function(data) {
     sort_validated = sort_validated
   )
 }
+
+# Descriptor field lookups and data set KEEP/DROP/RENAME plan on variables
+# (moved from core in spec 29 phase A5 beside the descriptor).
+
+# One variable's value of descriptor property `prop` (default when the
+# variable or its value is missing).
+descriptor_value <- function(m, prop, v, default = NULL) {
+  i <- match(v, m@names)
+  if (is.na(i)) {
+    return(default)
+  }
+  val <- S7::prop(m, prop)[[i]]
+  if (is.null(val)) default else val
+}
+
+# The values of descriptor property `prop` for the variables `vars`, in that
+# order, as a list (NULL where a variable or a property value is missing).
+descriptor_lookup <- function(m, prop, vars = m@names) {
+  vals <- S7::prop(m, prop)
+  idx <- match(vars, m@names)
+  lapply(idx, function(i) if (is.na(i)) NULL else vals[[i]])
+}
+
+#' KEEP=, DROP= and RENAME= on an input data set
+#'
+#' The input role of the data set option component (DATA step SET/MERGE,
+#' PROC DATA=, PROC SQL FROM). A wrong name is an ERROR followed by
+#' "ERROR: Invalid DROP, KEEP, or RENAME option on file WORK.X." and the step
+#' (the PROC SQL statement) stops: KEEP=/DROP= naming a variable that is not
+#' on the data set ("The variable x in the DROP, KEEP, or RENAME list has
+#' never been referenced."), RENAME= of an old name that is not on it
+#' ("Variable x is not on file WORK.X."), RENAME= giving two variables one
+#' name ("Variable y already exists on file WORK.X."). RENAME= of a variable
+#' that KEEP=/DROP= removes fails loud.
+#'
+#' @param vars The variables of the data set.
+#' @param opts The options from `parse_ds_options()`.
+#' @param file The data set name.
+#' @param line SAS line for the conditions.
+#' @param sql In PROC SQL: every ERROR is raised as found while the statement
+#'   is read (no syntax-check mode at QUIT); a RENAME= clash fails loud.
+#' @return `list(vars, names)`: the variables read (old names) and their names
+#'   after RENAME=.
+#' @noRd
+ds_in_plan <- function(vars, opts, file, line = NULL, sql = FALSE) {
+  invalid <- paste0(
+    "\nERROR: Invalid DROP, KEEP, or RENAME option on file WORK.",
+    toupper(file),
+    "."
+  )
+  err <- function(msg, syntax = FALSE) {
+    if (sql || syntax) {
+      abort_syntax(paste0(msg, invalid), line)
+    } else {
+      abort_runtime(paste0(msg, invalid), line)
+    }
+  }
+  for (opt in c("keep", "drop")) {
+    if (is.null(opts[[opt]])) {
+      next
+    }
+    miss <- setdiff(resolve_ds_items(opts[[opt]], vars, line), vars)
+    if (length(miss) > 0) {
+      err(paste0(
+        "The variable ",
+        ds_item_text(opts[[opt]], miss[1]),
+        " in the DROP, KEEP, or RENAME list has never been referenced."
+      ))
+    }
+  }
+  keep <- vars
+  if (!is.null(opts$keep)) {
+    keep <- intersect(keep, resolve_ds_items(opts$keep, vars, line))
+  }
+  if (!is.null(opts$drop)) {
+    keep <- setdiff(keep, resolve_ds_items(opts$drop, vars, line))
+  }
+  out <- keep
+  if (!is.null(opts$rename)) {
+    old <- names(opts$rename)
+    if (any(!old %in% keep & old %in% vars)) {
+      abort_unsupported("RENAME= of a variable that KEEP=/DROP= removes", line)
+    }
+    if (any(!old %in% vars)) {
+      err(paste0("Variable ", old[!old %in% vars][1], " is not on file WORK.", toupper(file), "."))
+    }
+    out[match(old, keep)] <- unname(opts$rename)
+  }
+  if (anyDuplicated(out)) {
+    if (sql) {
+      abort_unsupported("RENAME= in PROC SQL giving two columns one name", line)
+    }
+    err(
+      sprintf(
+        "Variable %s already exists on file WORK.%s.",
+        out[anyDuplicated(out)],
+        toupper(file)
+      ),
+      syntax = TRUE
+    )
+  }
+  list(vars = keep, names = out)
+}
+
+resolve_ds_items <- function(items, vars, line) {
+  vctrs::list_unchop(
+    lapply(items, function(it) {
+      switch(
+        it$kind,
+        name = it$name,
+        range = expand_numbered_range(it$from, it$to, line),
+        prefix = vars[startsWith(vars, it$prefix)],
+        abort_unsupported("this variable list form in a data set option", line)
+      )
+    }),
+    ptype = character(),
+    name_spec = rlang::zap()
+  )
+}
+
+# The name of `name` as written in the variable-list items (else `name`).
+ds_item_text <- function(items, name) {
+  for (it in items) {
+    if (identical(it$kind, "name") && identical(it$name, name)) return(it$text %||% name)
+  }
+  name
+}
+
+# Expand a numbered variable range such as x1-x3.
+expand_numbered_range <- function(from, to, line = NULL) {
+  a <- split_trailing_digits(from)
+  b <- split_trailing_digits(to)
+  if (is.na(a$width) || is.na(b$width) || a$base != b$base || a$width > b$width) {
+    abort_syntax(paste0("invalid variable range ", from, "-", to), line)
+  }
+  paste0(a$base, seq(a$width, b$width))
+}

@@ -1,5 +1,9 @@
 # sasonr.functions (development version)
 
+* Internal: descriptor field lookups (`descriptor_value`, `descriptor_lookup`)
+  and the variable-level data set option plan (`ds_in_plan` with its item
+  helpers) join the internal API from the core package (0.0.0.9012).
+
 * Internal: `sas_settings` (an S7 settings value object with typed properties
   and a validator) and `err_message_lines` and the default settings helpers
   join the internal API
