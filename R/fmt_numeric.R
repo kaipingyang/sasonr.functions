@@ -1387,6 +1387,7 @@ fmt_arg_check <- function(w, d) {
   }
   invisible()
 }
+
 fmt_arg_rep <- function(a, n) if (is.null(a)) NULL else rep_len(as.numeric(a), n)
 
 # The rows of each distinct combination of the per-row arguments (format,
@@ -1888,4 +1889,17 @@ check_format_width <- function(fmt, line) {
     abort_syntax(paste0("Decimal specified for format ", fmt$text, " is invalid"), line)
   }
   invisible()
+}
+
+# Format name, width and registry check shared by the engine's format checks
+# and the macro processor (%SYSFUNC formats and format arguments).
+fmt_check <- function(fmt, line = NULL) {
+  if (is.null(fmt)) {
+    return(invisible())
+  }
+  if (!fmt_known(fmt) || (fmt$name == "" && is.na(fmt$w) && !fmt$char)) {
+    abort_unsupported(paste0("format ", fmt$text), line)
+  }
+  check_format_width(fmt, line)
+  if (is.null(user_fmt(fmt$name, fmt$char))) feature_check("format", fmt_registry_name(fmt), line)
 }

@@ -23,7 +23,7 @@
 #' @aliases constant_operand
 #' @aliases eft_two_prod eft_two_sum err_fns feature_check feature_contexts feature_gated
 #' @aliases feature_precision feature_status feature_status_text fixed_body fma_bad fma_raw
-#' @aliases fmt17 fmt_base_name fmt_catalog fmt_d fmt_d_column fmt_known
+#' @aliases fmt17 fmt_base_name fmt_catalog fmt_check fmt_d fmt_d_column fmt_known
 #' @aliases fmt_pvalue fmt_registry_name fmt_spec fmt_width fn_arg_types fn_dd_map
 #' @aliases fn_dd_restore fn_dd_state fn_layer_fmt_parse fn_layer_impl fn_layer_info fn_layer_ok
 #' @aliases fn_max_exact fn_message_body fn_message_record fn_message_require_at fn_policy fn_r_name
@@ -110,6 +110,7 @@ NULL
 #' @export fmt17
 #' @export fmt_base_name
 #' @export fmt_catalog
+#' @export fmt_check
 #' @export fmt_d
 #' @export fmt_d_column
 #' @export fmt_known

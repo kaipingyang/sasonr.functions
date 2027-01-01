@@ -1,5 +1,5 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 175 names.
+# 176 names.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
 .fn_sink
@@ -71,6 +71,7 @@ fma_raw
 fmt17
 fmt_base_name
 fmt_catalog
+fmt_check
 fmt_d
 fmt_d_column
 fmt_known

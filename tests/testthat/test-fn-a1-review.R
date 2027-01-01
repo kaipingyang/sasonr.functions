@@ -28,3 +28,16 @@ test_that("fn_exist_work_members is shared by sas_fn_exist and returns membershi
   expect_error(cb("WORK.X", NULL), class = "sasonr_unsupported")
   expect_true(is.function(fn_sashelp_has))
 })
+
+test_that("fmt_check checks format name, width and registry", {
+  expect_silent(fmt_check(NULL))
+  expect_silent(fmt_check(fmt_spec("", 8L, 2L, FALSE), 1L))
+  expect_error(
+    fmt_check(
+      list(name = "nosuchfmt", w = 8L, d = NA_integer_, char = FALSE, text = "nosuchfmt8."),
+      2L
+    ),
+    class = "sasonr_unsupported"
+  )
+  expect_error(fmt_check(fmt_spec("", 0L, NA_integer_, FALSE), 3L), class = "sasonr_syntax_error")
+})

@@ -70,6 +70,7 @@
 \alias{fmt17}
 \alias{fmt_base_name}
 \alias{fmt_catalog}
+\alias{fmt_check}
 \alias{fmt_d}
 \alias{fmt_d_column}
 \alias{fmt_known}

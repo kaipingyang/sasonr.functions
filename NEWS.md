@@ -1,5 +1,8 @@
 # sasonr.functions (development version)
 
+* Internal: `fmt_check()` joins the internal API so callers outside the
+  package can run the format name, width and registry check (0.0.0.9015).
+
 * Breaking: `sas_descriptor(data)` reads variable and data set metadata from
   `haven_meta` (`sas_var_meta` / `sas_df_meta` or plain `haven` SAS metadata
   classes) and `label` attributes, instead of `sasonr.*` and `format.sas`
