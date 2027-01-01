@@ -8,6 +8,12 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
+\alias{descriptor_lookup}
+\alias{descriptor_value}
+\alias{ds_in_plan}
+\alias{resolve_ds_items}
+\alias{ds_item_text}
+\alias{expand_numbered_range}
 \alias{err_message_lines}
 \alias{sas_settings}
 \alias{settings_default_center}
