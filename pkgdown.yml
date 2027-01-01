@@ -1,0 +1,11 @@
+pandoc: 2.9.2.1
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/family-formats: family-formats.html
+  articles/family-functions: family-functions.html
+  articles/family-language: family-language.html
+last_built: 2027-01-01T18:22Z
+urls:
+  reference: https://kaipingyang.github.io/sasonr.functions/reference
+  article: https://kaipingyang.github.io/sasonr.functions/articles
