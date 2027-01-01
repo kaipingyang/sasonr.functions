@@ -235,6 +235,11 @@ reference:
 - title: Data set descriptors
   contents:
   - sas_descriptor
+  - sas_set_descriptor
+  - sas_var_meta
+  - sas_df_meta
+  - sas_dictionary_columns
+  - sas_dictionary_tables
 - title: IF-THEN/ELSE, BY groups, RETAIN and LAG
   contents:
   - sas_if_else

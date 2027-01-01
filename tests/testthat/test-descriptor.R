@@ -107,14 +107,14 @@ test_that("descriptor_default() counts bytes and descriptor_from_df() sets lengt
   expect_identical(m$disp, list(a = "a", b = "b", c = "c"))
 })
 
-test_that("sas_descriptor(data) reads the column attributes", {
+test_that("sas_descriptor(data) reads haven_meta and label attributes", {
   df <- data.frame(A = c("x", "éé"), B = c(1, 2), C = c("a", "b"))
   attr(df$A, "label") <- "Group"
-  attr(df$A, "format.sas") <- "$char8."
-  attr(df$A, "sasonr.length") <- 12L
+  attr(df$A, "haven_meta") <- sas_var_meta(format = "$CHAR8.", width = 12L)
   attr(df$B, "label") <- "Value"
-  attr(df$B, "format.sas") <- "date9."
-  attr(df$B, "sasonr.length") <- 4L
+  attr(df$B, "haven_meta") <- haven::meta_var_sas(format = "date9.", width = 4L)
+  attr(df$A, "format.sas") <- "$999."
+  attr(df$B, "sasonr.length") <- 8L
   d <- sas_descriptor(df)
   expect_true(descriptor_known(d))
   expect_identical(d@names, c("a", "b", "c"))
@@ -126,20 +126,24 @@ test_that("sas_descriptor(data) reads the column attributes", {
   expect_null(d@formats[[3]])
   expect_null(d@sortedby)
   attr(df, "label") <- "Data label"
-  attr(df, "sasonr.typemem") <- "TYPE"
-  attr(df, "sasonr.sortedby") <- list(
-    vars = "b",
-    descending = FALSE,
-    nodupkey = FALSE,
-    noduprec = FALSE
+  attr(df, "haven_meta") <- sas_df_meta(
+    typemem = "TYPE",
+    sortedby = list(
+      vars = "b",
+      descending = FALSE,
+      nodupkey = FALSE,
+      noduprec = FALSE
+    ),
+    sort_validated = FALSE
   )
+  attr(df, "sasonr.typemem") <- "IGNORED"
   d <- sas_descriptor(df)
   expect_identical(d@memlabel, "Data label")
   expect_identical(d@typemem, "TYPE")
   expect_true(d@sort_known)
   expect_false(d@sort_validated)
   expect_identical(d@sortedby$vars, "b")
-  attr(df, "sasonr.sortedby") <- list(unknown = TRUE)
+  attr(df, "haven_meta") <- sas_df_meta(sort_known = FALSE)
   d <- sas_descriptor(df)
   expect_false(d@sort_known)
   expect_false(d@sort_validated)

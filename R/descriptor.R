@@ -267,18 +267,102 @@ descriptor_fmt_haven <- function(hm, what, col) {
   descriptor_fmt_attr(S7::prop(hm, what), what, col)
 }
 
+#' SAS variable metadata class
+#'
+#' S7 class extending `haven::meta_var_sas` for variable metadata stored in the
+#' `haven_meta` attribute of a column. It adds no properties to `haven`.
+#'
+#' @param ... Properties of `haven::meta_var_sas` (`format`, `informat`,
+#'   `width`), all optional and `NULL` by default.
+#' @return An S7 object of class `sas_var_meta`.
+#' @examples
+#' v <- sas_var_meta(format = "DATE9.", width = 8L)
+#' v@format
+#' @export
+sas_var_meta <- S7::new_class(
+  "sas_var_meta",
+  package = "sasonr.functions",
+  parent = haven::meta_var_sas,
+  properties = list()
+)
+
+#' SAS data frame metadata class
+#'
+#' S7 class extending `haven::meta_df_sas` for data set metadata stored in the
+#' `haven_meta` attribute of a data frame. It adds five properties: the sort
+#' state, the SAS data set type (`TYPE=`) and extended attributes. Encoding and
+#' the timestamps are inherited from `haven::meta_df_sas`.
+#'
+#' @param ... Properties of `haven::meta_df_sas` (`created`, `modified`,
+#'   `table_name`, `xpt_version`, `encoding`), all optional.
+#' @param sortedby `NULL` or a sort specification list with `vars` (character
+#'   sort keys) and `descending` (logical, one value per key), plus optional
+#'   `nodupkey` and `noduprec`.
+#' @param sort_known One non-missing logical; `FALSE` is the explicit unknown
+#'   sort state and requires `sortedby` to be `NULL`.
+#' @param sort_validated One non-missing logical; `TRUE` requires a non-`NULL`
+#'   `sortedby` (a sort merely claimed on a frame is not validated).
+#' @param typemem One non-missing character string: the SAS `TYPE=` data set
+#'   type attribute (`""` when none), distinct from member type `DATA` or
+#'   `VIEW`.
+#' @param xattrs A data frame (or tibble) of extended attribute rows.
+#' @return An S7 object of class `sas_df_meta`.
+#' @examples
+#' m <- sas_df_meta(typemem = "DATA", encoding = "UTF-8")
+#' m@encoding
+#' @export
+sas_df_meta <- S7::new_class(
+  "sas_df_meta",
+  package = "sasonr.functions",
+  parent = haven::meta_df_sas,
+  properties = list(
+    sortedby = S7::new_property(NULL | S7::class_list, default = NULL),
+    sort_known = S7::new_property(S7::class_logical, default = TRUE),
+    sort_validated = S7::new_property(S7::class_logical, default = FALSE),
+    typemem = S7::new_property(S7::class_character, default = ""),
+    xattrs = S7::new_property(S7::class_data.frame, default = quote(data.frame()))
+  ),
+  validator = function(self) {
+    if (
+      !is.logical(self@sort_known) ||
+        length(self@sort_known) != 1L ||
+        is.na(self@sort_known) ||
+        !is.logical(self@sort_validated) ||
+        length(self@sort_validated) != 1L ||
+        is.na(self@sort_validated)
+    ) {
+      return("@sort_known and @sort_validated must be one logical each")
+    }
+    if (!rlang::is_string(self@typemem) || is.na(self@typemem)) {
+      return("@typemem must be one string")
+    }
+    if (!isTRUE(self@sort_known) && !is.null(self@sortedby)) {
+      return("@sortedby must be NULL when @sort_known is FALSE")
+    }
+    if (is.null(self@sortedby) && isTRUE(self@sort_validated)) {
+      return("@sort_validated cannot be TRUE without @sortedby")
+    }
+    if (!is.null(self@sortedby)) {
+      v <- self@sortedby$vars
+      d <- self@sortedby$descending
+      if (!is.character(v) || !is.logical(d) || length(d) != length(v)) {
+        return("@sortedby needs character vars and equal-length logical descending")
+      }
+    }
+    NULL
+  }
+)
+
 #' Data set descriptor
 #'
 #' The shape of a data frame without its rows: the variables, types, lengths,
-#' formats, informats and labels. The length of a character column comes from
-#' its `sasonr.length` attribute, or is the longest value in bytes when the
-#' attribute is absent; a numeric column has length 8 unless its
-#' `sasonr.length` attribute says otherwise. Labels and formats are read from
-#' the column attributes (`label`, `format.sas` / `haven_meta`,
-#' `sasonr.informat`). The data set attributes are read too (`label` and
-#' `sasonr.typemem`); a `sasonr.sortedby` list sets `sortedby` and leaves
-#' `sort_validated` FALSE (a sort claimed on a data frame is not validated),
-#' `list(unknown = TRUE)` sets `sort_known = FALSE`.
+#' formats, informats and labels, assembled from the `haven_meta` metadata
+#' (`sas_var_meta` or `haven::meta_var_sas` on each column and `sas_df_meta` or
+#' `haven::meta_df_sas` on the frame) and `label` attributes. Length in bytes
+#' comes from variable `width` metadata: character length is `width` (default:
+#' longest value in bytes, at least 1) and numeric storage length is `width`
+#' when between 3 and 8 (default: 8). Legacy `sasonr.*` and `format.sas`
+#' attributes are not read.
 #'
 #' @param data A data frame.
 #' @return A `sas_descriptor` S7 object.
@@ -306,27 +390,24 @@ sas_descriptor <- function(data) {
   } else {
     memlabel <- ""
   }
-  typemem <- attr(data, "sasonr.typemem", exact = TRUE)
-  if (!is.null(typemem)) {
-    if (!is.character(typemem) || length(typemem) != 1L || is.na(typemem)) {
-      rlang::abort("the data set type is not a single string", class = "sasonr_attr_invalid")
-    }
+  dfm <- attr(data, "haven_meta", exact = TRUE)
+  if (!is.null(dfm) && !S7::S7_inherits(dfm, haven::meta_df_sas)) {
+    rlang::abort(
+      "the haven_meta attribute of the data frame is not SAS data frame metadata",
+      class = "sasonr_unsupported"
+    )
+  }
+  own_df_meta <- !is.null(dfm) && S7::S7_inherits(dfm, sas_df_meta)
+  if (own_df_meta) {
+    typemem <- S7::prop(dfm, "typemem")
+    sb <- S7::prop(dfm, "sortedby")
+    sort_known <- S7::prop(dfm, "sort_known")
+    sort_validated <- S7::prop(dfm, "sort_validated")
   } else {
     typemem <- ""
-  }
-  sb <- attr(data, "sasonr.sortedby", exact = TRUE)
-  sortedby <- NULL
-  sort_known <- TRUE
-  sort_validated <- FALSE
-  if (!is.null(sb)) {
-    if (!is.list(sb)) {
-      rlang::abort("the sort attribute is not a list", class = "sasonr_attr_invalid")
-    }
-    if (identical(sb, list(unknown = TRUE))) {
-      sort_known <- FALSE
-    } else {
-      sortedby <- sb
-    }
+    sb <- NULL
+    sort_known <- TRUE
+    sort_validated <- FALSE
   }
   n <- length(data)
   types <- character(n)
@@ -340,23 +421,28 @@ sas_descriptor <- function(data) {
     } else if (is.double(x) || is.integer(x)) {
       "num"
     } else {
-      attr(x, "sasonr.type", exact = TRUE) %||% "num"
+      NA_character_
     }
-    if (!is.character(type) || length(type) != 1L || !type %in% descriptor_types) {
+    if (is.na(type)) {
       rlang::abort(paste0("column ", col, " has no SAS type."), class = "sasonr_attr_invalid")
     }
     types[j] <- type
-    len <- attr(x, "sasonr.length", exact = TRUE)
-    lengths[j] <- if (is.null(len)) {
-      as.integer(descriptor_default(x))
+    hm <- attr(x, "haven_meta", exact = TRUE)
+    fmt <- descriptor_fmt_haven(hm, "format", col)
+    inf <- descriptor_fmt_haven(hm, "informat", col)
+    w <- if (is.null(hm)) NULL else S7::prop(hm, "width")
+    if (!is.null(w) && (length(w) != 1L || is.na(w))) {
+      rlang::abort(
+        paste0("the width metadata of column ", col, " must be one whole number"),
+        class = "sasonr_attr_invalid"
+      )
+    }
+    lengths[j] <- if (type == "char") {
+      if (is.null(w)) as.integer(descriptor_default(x)) else as.integer(w)
+    } else if (!is.null(w) && w %in% 3:8) {
+      as.integer(w)
     } else {
-      if (!is.numeric(len) || length(len) != 1L || is.na(len) || len != as.integer(len)) {
-        rlang::abort(
-          paste0("the length attribute of column ", col, " is not a whole number"),
-          class = "sasonr_attr_invalid"
-        )
-      }
-      as.integer(len)
+      8L
     }
     lab <- attr(x, "label", exact = TRUE)
     if (!is.null(lab)) {
@@ -366,54 +452,7 @@ sas_descriptor <- function(data) {
           class = "sasonr_attr_invalid"
         )
       }
-      labels[[j]] <- lab
-    }
-    fmt <- descriptor_fmt_attr(attr(x, "format.sas", exact = TRUE), "format", col)
-    inf <- descriptor_fmt_attr(attr(x, "sasonr.informat", exact = TRUE), "informat", col)
-    hm <- attr(x, "haven_meta", exact = TRUE)
-    if (!is.null(hm)) {
-      hf <- descriptor_fmt_haven(hm, "format", col)
-      hi <- descriptor_fmt_haven(hm, "informat", col)
-      if (
-        !is.null(hf) &&
-          !is.null(fmt) &&
-          !identical(toupper(hf$text), toupper(fmt$text))
-      ) {
-        rlang::abort(
-          paste0(
-            "column ",
-            col,
-            " has the format ",
-            toupper(hf$text),
-            " in haven_meta and ",
-            toupper(fmt$text),
-            " in format.sas"
-          ),
-          class = "sasonr_attr_conflict"
-        )
-      }
-      if (
-        !is.null(hi) &&
-          !is.null(inf) &&
-          !identical(toupper(hi$text), toupper(inf$text))
-      ) {
-        rlang::abort(
-          paste0(
-            "column ",
-            col,
-            " has the informat ",
-            toupper(hi$text),
-            " in haven_meta and ",
-            toupper(inf$text),
-            " in sasonr.informat"
-          ),
-          class = "sasonr_attr_conflict"
-        )
-      }
-      if (is.null(fmt)) {
-        fmt <- hf
-      }
-      if (is.null(inf)) inf <- hi
+      labels[j] <- list(lab)
     }
     formats[j] <- list(fmt)
     informats[j] <- list(inf)
@@ -428,10 +467,445 @@ sas_descriptor <- function(data) {
     labels = labels,
     memlabel = memlabel,
     typemem = typemem,
-    sortedby = sortedby,
+    sortedby = sb,
     sort_known = sort_known,
     sort_validated = sort_validated
   )
+}
+
+descriptor_fmt_string <- function(f) {
+  if (is.null(f)) {
+    return(NULL)
+  }
+  txt <- if (is.list(f)) f[["text"]] else f
+  if (is.null(txt) || length(txt) != 1L || is.na(txt) || !nzchar(txt)) {
+    return(NULL)
+  }
+  as.character(txt)
+}
+
+descriptor_legacy_attrs <- c(
+  "format.sas",
+  "sasonr.length",
+  "sasonr.informat",
+  "sasonr.type",
+  "sasonr.typemem",
+  "sasonr.sortedby",
+  "sasonr.sort_trust",
+  "sasonr.sortedby_unknown",
+  "sasonr.unordered"
+)
+
+descriptor_strip_legacy <- function(x) {
+  for (a in descriptor_legacy_attrs) {
+    attr(x, a) <- NULL
+  }
+  x
+}
+
+#' Write descriptor metadata onto a data frame
+#'
+#' Writes `sas_var_meta` objects into each column's `haven_meta` attribute and
+#' a `sas_df_meta` object into the frame's `haven_meta` attribute, sets the
+#' `label` attributes, and removes legacy descriptor attributes. Existing
+#' haven timestamps, `table_name`, `xpt_version` and `encoding` on the frame's
+#' `haven_meta`, and `xattrs` on `sas_df_meta`, are kept (other fields from `desc`).
+#'
+#' @param data A data frame whose columns correspond to the descriptor
+#'   variables.
+#' @param desc A `sas_descriptor` S7 object.
+#' @return A data frame carrying the metadata in `haven_meta`.
+#' @examples
+#' df <- data.frame(A = c("x", "y"), B = c(1, 2))
+#' d <- sas_descriptor(df)
+#' out <- sas_set_descriptor(df, d)
+#' identical(sas_descriptor(out)@lengths, d@lengths)
+#' @export
+sas_set_descriptor <- function(data, desc) {
+  if (!is.data.frame(data)) {
+    rlang::abort("`data` must be a data frame.", class = "sasonr_error")
+  }
+  if (!descriptor_known(desc)) {
+    rlang::abort("`desc` must be a sas_descriptor object.", class = "sasonr_error")
+  }
+  nms <- names(data)
+  if (length(data) != length(desc@names) || !identical(tolower(nms), desc@names)) {
+    rlang::abort(
+      "the columns of `data` must match the variables of `desc`",
+      class = "sasonr_error"
+    )
+  }
+  dfm <- attr(data, "haven_meta", exact = TRUE)
+  has_dfm <- !is.null(dfm) && S7::S7_inherits(dfm, haven::meta_df_sas)
+  has_own_dfm <- !is.null(dfm) && S7::S7_inherits(dfm, sas_df_meta)
+  df_meta <- sas_df_meta(
+    created = if (has_dfm) S7::prop(dfm, "created") else NULL,
+    modified = if (has_dfm) S7::prop(dfm, "modified") else NULL,
+    table_name = if (has_dfm) S7::prop(dfm, "table_name") else NULL,
+    xpt_version = if (has_dfm) S7::prop(dfm, "xpt_version") else NULL,
+    sortedby = desc@sortedby,
+    sort_known = desc@sort_known,
+    sort_validated = desc@sort_validated,
+    typemem = desc@typemem,
+    encoding = if (has_dfm) S7::prop(dfm, "encoding") else NULL,
+    xattrs = if (has_own_dfm) S7::prop(dfm, "xattrs") else data.frame()
+  )
+  out <- descriptor_strip_legacy(data)
+  for (j in seq_along(out)) {
+    x <- out[[j]]
+    x <- descriptor_strip_legacy(x)
+    fmt <- descriptor_fmt_string(desc@formats[[j]])
+    inf <- descriptor_fmt_string(desc@informats[[j]])
+    vm <- sas_var_meta(
+      format = fmt,
+      informat = inf,
+      width = as.integer(desc@lengths[j])
+    )
+    attr(x, "haven_meta") <- vm
+    lab <- desc@labels[[j]]
+    attr(x, "label") <- if (is.null(lab)) NULL else as.character(lab)
+    out[j] <- list(x)
+  }
+  attr(out, "haven_meta") <- df_meta
+  attr(out, "label") <- if (nzchar(desc@memlabel)) desc@memlabel else NULL
+  out
+}
+
+descriptor_dict_columns_names <- c(
+  "libname",
+  "memname",
+  "memtype",
+  "name",
+  "type",
+  "length",
+  "npos",
+  "varnum",
+  "label",
+  "format",
+  "informat",
+  "idxusage",
+  "sortedby",
+  "xtype",
+  "notnull",
+  "precision",
+  "scale",
+  "transcode"
+)
+
+descriptor_dict_columns_num <- c(
+  "length",
+  "npos",
+  "varnum",
+  "sortedby",
+  "precision",
+  "scale"
+)
+
+descriptor_dict_tables_names <- c(
+  "libname",
+  "memname",
+  "memtype",
+  "dbms_memtype",
+  "memlabel",
+  "typemem",
+  "crdate",
+  "modate",
+  "nobs",
+  "obslen",
+  "nvar",
+  "protect",
+  "compress",
+  "encrypt",
+  "npage",
+  "filesize",
+  "pcompress",
+  "reuse",
+  "bufsize",
+  "delobs",
+  "nlobs",
+  "maxvar",
+  "maxlabel",
+  "maxgen",
+  "gen",
+  "attr",
+  "indxtype",
+  "datarep",
+  "sortname",
+  "sorttype",
+  "sortchar",
+  "reqvector",
+  "datarepname",
+  "encoding",
+  "audit",
+  "audit_before",
+  "audit_admin",
+  "audit_error",
+  "audit_data",
+  "num_character",
+  "num_numeric"
+)
+
+descriptor_dict_tables_num <- c(
+  "crdate",
+  "modate",
+  "nobs",
+  "obslen",
+  "nvar",
+  "npage",
+  "filesize",
+  "pcompress",
+  "bufsize",
+  "delobs",
+  "nlobs",
+  "maxvar",
+  "maxlabel",
+  "maxgen",
+  "gen",
+  "num_character",
+  "num_numeric"
+)
+
+descriptor_dict_fmt_text <- function(f) {
+  txt <- descriptor_fmt_string(f)
+  if (is.null(txt)) "" else toupper(txt)
+}
+
+descriptor_sas_datetime <- function(x) {
+  if (is.null(x)) {
+    return(NA_real_)
+  }
+  as.numeric(x) - as.numeric(sas_epoch) * 86400
+}
+
+descriptor_frame_table_name <- function(data) {
+  dfm <- attr(data, "haven_meta", exact = TRUE)
+  if (!is.null(dfm) && S7::S7_inherits(dfm, haven::meta_df_sas)) {
+    tn <- S7::prop(dfm, "table_name")
+    if (is.character(tn) && length(tn) == 1L && !is.na(tn) && nzchar(tn)) {
+      return(toupper(tn))
+    }
+  }
+  ""
+}
+
+descriptor_dict_members <- function(x) {
+  if (is.data.frame(x)) {
+    return(list(list(
+      data = x,
+      desc = sas_descriptor(x),
+      libname = "WORK",
+      memname = descriptor_frame_table_name(x),
+      memtype = "DATA"
+    )))
+  }
+  if (descriptor_known(x)) {
+    return(list(list(
+      data = NULL,
+      desc = x,
+      libname = "WORK",
+      memname = "",
+      memtype = "DATA"
+    )))
+  }
+  if (is.list(x)) {
+    if (length(x) == 0L) {
+      return(list())
+    }
+    nms <- names(x)
+    if (is.null(nms) || anyNA(nms) || any(!nzchar(nms))) {
+      rlang::abort("`x` as a list must name every member.", class = "sasonr_error")
+    }
+    parts <- strsplit(nms, ".", fixed = TRUE)
+    lib <- vapply(parts, function(p) if (length(p) > 1L) p[1] else "WORK", "", USE.NAMES = FALSE)
+    mem <- vapply(
+      parts,
+      function(p) if (length(p) > 1L) paste(p[-1L], collapse = ".") else p[1],
+      "",
+      USE.NAMES = FALSE
+    )
+    ok <- vapply(
+      x,
+      function(el) is.data.frame(el) || descriptor_known(el),
+      logical(1),
+      USE.NAMES = FALSE
+    )
+    if (!all(ok)) {
+      rlang::abort(
+        "every element of `x` must be a data frame or a sas_descriptor.",
+        class = "sasonr_error"
+      )
+    }
+    return(lapply(seq_along(x), function(i) {
+      el <- x[[i]]
+      df <- if (is.data.frame(el)) el else NULL
+      dsc <- if (is.null(df)) el else sas_descriptor(df)
+      list(
+        data = df,
+        desc = dsc,
+        libname = toupper(lib[i]),
+        memname = toupper(mem[i]),
+        memtype = "DATA"
+      )
+    }))
+  }
+  rlang::abort(
+    "`x` must be a data frame, a named list of data frames or descriptors, or a sas_descriptor.",
+    class = "sasonr_error"
+  )
+}
+
+descriptor_dict_npos <- function(len, num) {
+  n <- length(len)
+  npos <- numeric(n)
+  n_num <- sum(num)
+  if (n_num > 0L) {
+    npos[num] <- c(0, cumsum(len[num]))[seq_len(n_num)]
+  }
+  n_chr <- sum(!num)
+  if (n_chr > 0L) {
+    npos[!num] <- sum(len[num]) + c(0, cumsum(len[!num]))[seq_len(n_chr)]
+  }
+  npos
+}
+
+descriptor_dict_sort_pos <- function(desc) {
+  pos <- numeric(length(desc@names))
+  sb <- desc@sortedby
+  if (is.list(sb) && is.character(sb$vars) && isTRUE(desc@sort_known)) {
+    idx <- match(tolower(desc@disp), tolower(sb$vars))
+    found <- !is.na(idx)
+    pos[found] <- as.numeric(idx[found])
+  }
+  pos
+}
+
+descriptor_dict_columns_part <- function(m) {
+  desc <- m$desc
+  nv <- length(desc@names)
+  types <- desc@types
+  num <- types == "num"
+  len <- as.numeric(desc@lengths)
+  list(
+    libname = rep(m$libname, nv),
+    memname = rep(m$memname, nv),
+    memtype = rep(m$memtype, nv),
+    name = as.character(desc@disp),
+    type = types,
+    length = len,
+    npos = descriptor_dict_npos(len, num),
+    varnum = as.numeric(seq_along(desc@names)),
+    label = vapply(
+      desc@labels,
+      function(x) if (is.null(x)) "" else as.character(x),
+      "",
+      USE.NAMES = FALSE
+    ),
+    format = vapply(desc@formats, descriptor_dict_fmt_text, "", USE.NAMES = FALSE),
+    informat = vapply(desc@informats, descriptor_dict_fmt_text, "", USE.NAMES = FALSE),
+    idxusage = rep("", nv),
+    sortedby = descriptor_dict_sort_pos(desc),
+    xtype = types,
+    notnull = rep("no", nv),
+    precision = rep(0, nv),
+    scale = rep(NA_real_, nv),
+    transcode = rep("yes", nv)
+  )
+}
+
+descriptor_dict_tables_part <- function(m) {
+  desc <- m$desc
+  dfm <- if (!is.null(m$data)) attr(m$data, "haven_meta", exact = TRUE) else NULL
+  has_dfm <- !is.null(dfm) && S7::S7_inherits(dfm, haven::meta_df_sas)
+  nobs <- if (is.null(m$data)) NA_real_ else as.numeric(nrow(m$data))
+  enc <- if (has_dfm) S7::prop(dfm, "encoding") else ""
+  list(
+    libname = m$libname,
+    memname = m$memname,
+    memtype = m$memtype,
+    memlabel = desc@memlabel,
+    typemem = desc@typemem,
+    crdate = if (has_dfm) descriptor_sas_datetime(S7::prop(dfm, "created")) else NA_real_,
+    modate = if (has_dfm) descriptor_sas_datetime(S7::prop(dfm, "modified")) else NA_real_,
+    nobs = nobs,
+    nvar = as.numeric(length(desc@names)),
+    delobs = if (identical(m$memtype, "VIEW")) NA_real_ else 0,
+    nlobs = nobs,
+    encoding = enc,
+    num_character = as.numeric(sum(desc@types == "char")),
+    num_numeric = as.numeric(sum(desc@types == "num"))
+  )
+}
+
+descriptor_dict_columns_tibble <- function(parts) {
+  n <- sum(vapply(parts, function(p) length(p$libname), integer(1), USE.NAMES = FALSE))
+  out <- stats::setNames(
+    lapply(descriptor_dict_columns_names, function(nm) {
+      vals <- lapply(parts, function(p) p[[nm]])
+      v <- unlist(vals, use.names = FALSE)
+      if (nm %in% descriptor_dict_columns_num) as.numeric(v) else as.character(v)
+    }),
+    descriptor_dict_columns_names
+  )
+  tibble::as_tibble(out, .rows = n)
+}
+
+descriptor_dict_tables_tibble <- function(parts) {
+  num_cols <- descriptor_dict_tables_num
+  out <- stats::setNames(
+    lapply(descriptor_dict_tables_names, function(nm) {
+      if (nm %in% num_cols) {
+        vapply(parts, function(p) as.numeric(p[[nm]] %||% NA_real_), numeric(1), USE.NAMES = FALSE)
+      } else {
+        vapply(parts, function(p) as.character(p[[nm]] %||% ""), character(1), USE.NAMES = FALSE)
+      }
+    }),
+    descriptor_dict_tables_names
+  )
+  tibble::as_tibble(out, .rows = length(parts))
+}
+
+#' Dictionary column rows from data frames or descriptors
+#'
+#' Pure function (no session) returning rows in the dictionary column schema
+#' of core `R/sql_dictionary.R`. Member names come from list names (`LIB.MEM` or
+#' `MEM`, with library default `WORK`) or from the frame `table_name` metadata
+#' (or `""` when unknown), with library `"WORK"` for a single frame. Format and
+#' informat strings are upper case as in the core rows. Character fields with
+#' no stored source default to `""` and numeric fields without a known value
+#' to `NA_real_`.
+#'
+#' @param x A data frame, a named list of data frames or descriptors, or a
+#'   `sas_descriptor` object.
+#' @return A tibble with one row per variable and the dictionary column names.
+#' @examples
+#' cols <- sas_dictionary_columns(list("WORK.A" = data.frame(x = 1:2)))
+#' cols[, c("libname", "memname", "name", "type", "length", "varnum")]
+#' @export
+sas_dictionary_columns <- function(x) {
+  members <- descriptor_dict_members(x)
+  parts <- lapply(members, descriptor_dict_columns_part)
+  descriptor_dict_columns_tibble(parts)
+}
+
+#' Dictionary table rows from data frames or descriptors
+#'
+#' Pure function (no session) returning rows in the dictionary table schema
+#' of core `R/sql_dictionary.R`. Observation counts come from rows when data
+#' frames are given and are missing (`NA_real_`) for a descriptor without data.
+#' Host, security and file fields without a source in metadata are missing or
+#' empty strings in raw rows.
+#'
+#' @param x A data frame, a named list of data frames or descriptors, or a
+#'   `sas_descriptor` object.
+#' @return A tibble with one row per member and the dictionary table columns.
+#' @examples
+#' tabs <- sas_dictionary_tables(list("WORK.A" = data.frame(x = 1:2)))
+#' tabs[, c("libname", "memname", "memtype", "nobs", "nvar")]
+#' @export
+sas_dictionary_tables <- function(x) {
+  members <- descriptor_dict_members(x)
+  parts <- lapply(members, descriptor_dict_tables_part)
+  descriptor_dict_tables_tibble(parts)
 }
 
 # Descriptor field lookups and data set KEEP/DROP/RENAME plan on variables

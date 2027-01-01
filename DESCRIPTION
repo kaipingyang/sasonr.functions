@@ -1,6 +1,6 @@
 Package: sasonr.functions
 Title: SAS Value Semantics and Functions for 'sasonr'
-Version: 0.0.0.9013
+Version: 0.0.0.9014
 Authors@R: person("Kaiping", "Yang", role = c("aut", "cre", "cph"), email = "1260146556@qq.com")
 Description: The function layer of 'sasonr': SAS value semantics and missing
     values, the sas_fn_* functions, formats and informats, rounding and the
@@ -21,6 +21,7 @@ Imports:
     collapse (>= 2.1.0),
     data.table (>= 1.18.0),
     dplyr (>= 1.1.0),
+    haven (>= 2.6.1),
     kit (>= 0.0.21),
     lubridate (>= 1.9.0),
     rlang,
@@ -34,7 +35,6 @@ Imports:
 LinkingTo:
     cpp11
 Suggests:
-    haven,
     knitr,
     testthat (>= 3.0.0),
     withr

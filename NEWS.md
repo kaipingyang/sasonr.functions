@@ -1,5 +1,13 @@
 # sasonr.functions (development version)
 
+* Breaking: `sas_descriptor(data)` reads variable and data set metadata from
+  `haven_meta` (`sas_var_meta` / `sas_df_meta` or plain `haven` SAS metadata
+  classes) and `label` attributes, instead of `sasonr.*` and `format.sas`
+  attributes. New `sas_var_meta` and `sas_df_meta` S7 classes extend
+  `haven::meta_var_sas` and `haven::meta_df_sas` (using haven `>= 2.6.1` so
+  `encoding` is inherited). New `sas_set_descriptor()`, `sas_dictionary_columns()`
+  and `sas_dictionary_tables()` (0.0.0.9014).
+
 * Internal: export `chr_buf_kind()`, `check_format_width()` and shared
   `fn_exist_work_members()` (used by DATA step `sas_rt_exist()` and PROC SQL),
   and make `fn_result_type()` fail with a `sasonr_syntax_error` on missing

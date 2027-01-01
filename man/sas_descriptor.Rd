@@ -14,15 +14,13 @@ A \code{sas_descriptor} S7 object.
 }
 \description{
 The shape of a data frame without its rows: the variables, types, lengths,
-formats, informats and labels. The length of a character column comes from
-its \code{sasonr.length} attribute, or is the longest value in bytes when the
-attribute is absent; a numeric column has length 8 unless its
-\code{sasonr.length} attribute says otherwise. Labels and formats are read from
-the column attributes (\code{label}, \code{format.sas} / \code{haven_meta},
-\code{sasonr.informat}). The data set attributes are read too (\code{label} and
-\code{sasonr.typemem}); a \code{sasonr.sortedby} list sets \code{sortedby} and leaves
-\code{sort_validated} FALSE (a sort claimed on a data frame is not validated),
-\code{list(unknown = TRUE)} sets \code{sort_known = FALSE}.
+formats, informats and labels, assembled from the \code{haven_meta} metadata
+(\code{sas_var_meta} or \code{haven::meta_var_sas} on each column and \code{sas_df_meta} or
+\code{haven::meta_df_sas} on the frame) and \code{label} attributes. Length in bytes
+comes from variable \code{width} metadata: character length is \code{width} (default:
+longest value in bytes, at least 1) and numeric storage length is \code{width}
+when between 3 and 8 (default: 8). Legacy \verb{sasonr.*} and \code{format.sas}
+attributes are not read.
 }
 \examples{
 df <- data.frame(USUBJID = c("01", "02"), AGE = c(30, 41))
