@@ -18,3 +18,19 @@ test_that("YEAR, MONTH, DAY, QTR, WEEKDAY: 1582, 1960, year 4000 (no 29 February
     expect_identical(lenient(f(miss)), rep(NA_real_, 3))
   }
 })
+
+
+test_that("ROUND: fuzz and large magnitudes", {
+  expect_equal(sas_fn_round(c(0.285, 8.675, 1.005), 0.01), c(0.29, 8.68, 1.01))
+  expect_identical(sas_fn_round(1e300, 1e-300), 1e300)
+})
+
+test_that("$QUOTE. of a value wider than the width", {
+  expect_equal(
+    sas_fmt_apply(
+      strrep("x", 10),
+      list(name = "quote", w = 6L, d = NA_integer_, char = TRUE)
+    ),
+    "\"xxxx\""
+  )
+})

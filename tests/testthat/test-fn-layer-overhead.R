@@ -90,3 +90,10 @@ test_that("a one-value argument below the smallest normal number still fails lou
   expect_error(sas_fn_mod(1e-310, 3), class = "sasonr_unsupported")
   expect_error(sas_fn_sqrt(1e-310), class = "sasonr_unsupported")
 })
+
+test_that("policy functions called directly keep omitted arguments", {
+  expect_identical(sas_fn_substrn("abcdef", 2), "bcdef")
+  expect_identical(sas_fn_substrn("abcdef", 2, 3), "bcd")
+  expect_identical(sas_fn_find("abcb", "b", 3), 4)
+  expect_identical(sas_fn_upcase(sas_fn_substrn("abc", 1, 2)), "AB")
+})

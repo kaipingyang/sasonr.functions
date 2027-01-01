@@ -86,3 +86,25 @@ test_that("TRANWRD with one target: blanks, empty and missing values", {
   # a replacement of zero length is one blank
   expect_identical(sas_fn_tranwrd(c("ab", "b"), "b", ""), c("a ", " "))
 })
+
+
+test_that("CAT/CATT write numbers without leading blanks; COUNTC V; INDEXC excerpts", {
+  expect_equal(
+    c(sas_fn_cat("x", 1), sas_fn_cat("a", NA_real_, "b"), sas_fn_catt("x", 3)),
+    c("x1", "a.b", "x3")
+  )
+  expect_equal(sas_fn_countc("abc", "ab", "v"), 1)
+  expect_equal(c(sas_fn_indexc("abc", "x", "yz"), sas_fn_indexc("abc", "x", "c")), c(0, 3))
+})
+
+test_that("FINV: missing from p = 0.999999 on, fail loud where the result is not known", {
+  expect_equal(lenient(sas_fn_finv(0.9999989999999, 2, 10)), 74.244658039, tolerance = 1e-10)
+  expect_warning(v <- lenient(sas_fn_finv(0.999999, 2, 10)), class = "sasonr_data_error")
+  expect_true(is.na(v))
+  expect_error(lenient(sas_fn_finv(1e-300, 2, 10, 1)), class = "sasonr_unsupported")
+  expect_error(lenient(sas_fn_finv(0.5, 0.1, 10)), class = "sasonr_unsupported")
+})
+
+test_that("zero-length results of STRIP and TRIMN have LENGTHC 0", {
+  expect_equal(c(sas_fn_lengthc(sas_fn_strip("   ")), sas_fn_lengthc(sas_fn_trimn("   "))), c(0, 0))
+})

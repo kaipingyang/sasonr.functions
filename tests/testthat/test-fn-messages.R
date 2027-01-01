@@ -20,3 +20,16 @@ test_that("invalid numeric data without a source place renders a blank place", {
     "Invalid numeric data, 'abc' , at line 2 column 3."
   )
 })
+
+test_that("the function-layer message table has no severity prefix", {
+  msgs <- fn_messages
+  expect_true(
+    all(c("id", "severity", "sets_error", "template", "wrap_indent", "needs_at") %in% names(msgs))
+  )
+  expect_false(any(grepl("^(NOTE|WARNING|ERROR):", msgs$template)))
+  expect_identical(anyDuplicated(msgs$id), 0L)
+  expect_identical(msgs$wrap_indent[msgs$id == "fn.dist_first_arg"], 7L)
+  expect_true(all(msgs$needs_at[
+    msgs$id %in% c("data.invalid_numeric", "data.invalid_numeric_value")
+  ]))
+})
