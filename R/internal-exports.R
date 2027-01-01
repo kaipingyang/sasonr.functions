@@ -12,7 +12,7 @@
 #' @aliases fn_result_type
 #' @aliases chr_buf_kind check_format_width fn_exist_work_members
 #' @aliases descriptor_lookup descriptor_value ds_in_plan resolve_ds_items ds_item_text expand_numbered_range
-#' @aliases err_message_lines sas_settings
+#' @aliases err_message_lines log_wrap sas_settings
 #' @aliases settings_default_center settings_default_formdlim settings_default_titles
 #' @aliases auto_num_to_chr
 #' @aliases best_values bits_identical by_keys_change case_col case_scope char_fmt_names
@@ -218,6 +218,7 @@ NULL
 #' @export descriptor_meta
 #' @export new_descriptor
 #' @export err_message_lines
+#' @export log_wrap
 #' @export sas_settings
 #' @export settings_default_center
 #' @export settings_default_titles

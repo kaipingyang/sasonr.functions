@@ -1,5 +1,5 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 176 names.
+# 177 names.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
 .fn_sink
@@ -109,6 +109,7 @@ interval_or_fail
 just_right
 just_right_each
 key_change
+log_wrap
 miss_label
 miss_text
 note_math

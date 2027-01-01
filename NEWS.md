@@ -1,5 +1,8 @@
 # sasonr.functions (development version)
 
+* Internal: `log_wrap()` joins the internal API for log and condition line
+  wrapping (0.0.0.9016).
+
 * Internal: `fmt_check()` joins the internal API so callers outside the
   package can run the format name, width and registry check (0.0.0.9015).
 

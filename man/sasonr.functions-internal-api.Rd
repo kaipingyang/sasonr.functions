@@ -19,6 +19,7 @@
 \alias{ds_item_text}
 \alias{expand_numbered_range}
 \alias{err_message_lines}
+\alias{log_wrap}
 \alias{sas_settings}
 \alias{settings_default_center}
 \alias{settings_default_formdlim}
