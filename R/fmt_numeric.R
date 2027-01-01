@@ -1848,3 +1848,44 @@ best_wide_e <- function(v, w, put_err, idx) {
   )
   out
 }
+
+check_format_width <- function(fmt, line) {
+  if (fmt$char || !is.null(user_fmt(fmt$name, fmt$char))) {
+    return(invisible())
+  }
+  nm <- if (nzchar(fmt$name)) fmt$name else "w"
+  # format widths outside the SAS range are an error ("Width specified for format X is invalid")
+  rng <- num_fmt_width_range[[nm]]
+  if (is.null(rng) && !is.null(fmt_base_name(nm)$sep)) {
+    rng <- c(2, 10)
+  }
+  if (!is.null(rng) && !is.na(fmt$w) && (fmt$w < rng[1] || fmt$w > rng[2])) {
+    abort_syntax(
+      paste0(
+        "Width specified for format ",
+        toupper(if (nzchar(fmt$name)) fmt$name else "F"),
+        " is invalid"
+      ),
+      line
+    )
+  }
+  # PVALUE's default of 4 decimals needs a width of at least 5
+  if (nm == "pvalue" && !is.na(fmt$w) && is.na(fmt$d) && fmt$w <= 4) {
+    abort_syntax(
+      sprintf(
+        "The decimal specification of 4 must be less than the width specification of %d (ERROR 156-185)",
+        fmt$w
+      ),
+      line
+    )
+  }
+  if (
+    !is.na(fmt$d) &&
+      !is.na(fmt$w) &&
+      fmt$d >= fmt$w &&
+      nm %in% c("w", "f", "z", "comma", "dollar", "commax", "dollarx")
+  ) {
+    abort_syntax(paste0("Decimal specified for format ", fmt$text, " is invalid"), line)
+  }
+  invisible()
+}

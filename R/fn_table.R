@@ -289,3 +289,138 @@ fn_table <- utils::modifyList(
     sqlmonotonic = fn_spec("num", 0)
   )
 )
+
+# Return type and length of a function call from its name and argument types
+# (`arg_types`: list of list(type, len) values, the first one used for length
+# when `len` is "arg"). One table for DATA step `expr_type()` and SQL type
+# inference (spec 29 section 5.4 and A1 review). `put`, `input` and LAG/DIF
+# have argument or format context and are handled by their callers before
+# calling this table.
+fn_result_type <- function(name, arg_types = list()) {
+  num <- list(type = "num", len = 8L)
+  spec <- fn_table[[name]]
+  if (is.null(spec) || spec$type == "num") {
+    return(num)
+  }
+  if (identical(spec$len, "arg")) {
+    if (!length(arg_types) || is.null(arg_types[[1L]]) || !is.list(arg_types[[1L]])) {
+      abort_syntax(
+        paste0("function ", toupper(name), " result length needs the first argument type"),
+        NULL
+      )
+    }
+    a <- arg_types[[1L]]
+    return(list(
+      type = "char",
+      len = if (a$type == "char") {
+        a$len
+      } else if (name == "substrn") {
+        8L
+      } else {
+        12L
+      }
+    ))
+  }
+  list(type = "char", len = spec$len)
+}
+
+# The working length of a character expression (the length of the result a
+# function returns before it is stored), as opposed to the length a new
+# variable gets (expr_type()), for `use` "lengthm" (LENGTHM) or "put" (PUT
+# with a format's default width): "max" for a result of 32767 bytes (REPEAT,
+# CATS, CATX, TRANWRD; QUOTE for LENGTHM; UPCASE of REPEAT; for LENGTHM a
+# REPEAT followed by a quoted string), "unknown" where the working length is
+# not known (other functions with a default length of 200, any other use of
+# such a result), "plain" otherwise (the length of expr_type()).
+chr_buf_kind <- function(e, use = c("lengthm", "put")) {
+  use <- match.arg(use)
+  max_fns <- c("repeat", "cats", "catx", "tranwrd", if (use == "lengthm") "quote")
+  is_call <- function(x, nm) identical(x$node, "call") && x$name %in% nm
+  stack <- vector("list", 64L)
+  vals <- vector("list", 64L)
+  top <- 1L
+  vtop <- 0L
+  stack[1L] <- list(list(e = e, ch = NULL, i = 1L))
+  while (top > 0L) {
+    fr <- stack[[top]]
+    x <- fr$e
+    if (is.null(fr$ch)) {
+      kids <- if (!is.list(x) || is.null(x$node)) {
+        NULL
+      } else if (identical(x$node, "binary") && identical(x$op, "||")) {
+        list(x$lhs, x$rhs)
+      } else if (
+        identical(x$node, "call") &&
+          !(x$name %in% max_fns) &&
+          !(identical(x$name, "upcase") &&
+            length(x$args) == 1L &&
+            is_call(x$args[[1L]], "repeat"))
+      ) {
+        x$args
+      } else {
+        NULL
+      }
+      fr$ch <- kids
+      fr$i <- 1L
+      if (is.null(kids)) {
+        res <- if (is.list(x) && identical(x$node, "call")) "max" else "plain"
+        vtop <- vtop + 1L
+        if (vtop > length(vals)) {
+          length(vals) <- 2L * vtop
+        }
+        vals[vtop] <- list(res)
+        stack[top] <- list(NULL)
+        top <- top - 1L
+        next
+      }
+      stack[top] <- list(fr)
+    }
+    if (fr$i <= length(fr$ch)) {
+      k <- fr$i
+      fr$i <- k + 1L
+      stack[top] <- list(fr)
+      child <- fr$ch[[k]]
+      if (top == length(stack)) {
+        length(stack) <- 2L * top
+      }
+      top <- top + 1L
+      stack[top] <- list(list(e = child, ch = NULL, i = 1L))
+      next
+    }
+    nch <- length(fr$ch)
+    cvals <- vals[(vtop - nch + 1L):vtop]
+    vtop <- vtop - nch
+    if (identical(x$node, "binary") && identical(x$op, "||")) {
+      special <- use == "lengthm" &&
+        is_call(x$lhs, "repeat") &&
+        identical(x$rhs$node, "str")
+      res <- if (special) {
+        "max"
+      } else if (identical(cvals[[1L]], "plain") && identical(cvals[[2L]], "plain")) {
+        "plain"
+      } else {
+        "unknown"
+      }
+    } else {
+      ks <- unlist(cvals, use.names = FALSE)
+      spec <- fn_table[[x$name]]
+      res <- if (any(ks != "plain")) {
+        "unknown"
+      } else if (
+        !is.null(spec) && identical(spec$type, "char") && is.numeric(spec$len) && spec$len >= 200
+      ) {
+        "unknown"
+      } else {
+        "plain"
+      }
+    }
+    vtop <- vtop + 1L
+    if (vtop > length(vals)) {
+      length(vals) <- 2L * vtop
+    }
+    vals[vtop] <- list(res)
+    stack[top] <- list(NULL)
+    top <- top - 1L
+  }
+  vals[[vtop]]
+}

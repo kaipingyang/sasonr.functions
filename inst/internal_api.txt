@@ -1,5 +1,5 @@
 # Internal exports of sasonr.functions used by sasonr.
-# 171 names.
+# 175 names.
 # Every name is an alias of the sasonr.functions-internal-api topic,
 # which carries @keywords internal.
 .fn_sink
@@ -20,8 +20,10 @@ char_informats
 char_pad_ascii
 char_value
 chars_of
+check_format_width
 chr_any_wide
 chr_blank_na
+chr_buf_kind
 chr_bytes
 chr_bytes_set
 chr_distinct
@@ -80,6 +82,7 @@ fn_arg_types
 fn_dd_map
 fn_dd_restore
 fn_dd_state
+fn_exist_work_members
 fn_layer_fmt_parse
 fn_layer_impl
 fn_layer_info
@@ -91,6 +94,7 @@ fn_message_require_at
 fn_policy
 fn_r_name
 fn_register
+fn_result_type
 fn_sashelp_has
 fn_sink_use
 fn_table

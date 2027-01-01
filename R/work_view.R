@@ -37,3 +37,38 @@ work_view_names <- function(work) {
 `$.sasonr_work_view` <- function(x, name) {
   get0(name, envir = x, inherits = TRUE)
 }
+
+# Member existence callback of sas_fn_exist() for WORK and SASHELP member
+# names, shared by DATA step sas_rt_exist() and PROC SQL EXIST() so the rule
+# has one implementation.
+fn_exist_work_members <- function(work) {
+  function(member, type) {
+    dot <- regexpr(".", member, fixed = TRUE)
+    lib <- substr(member, 1L, dot - 1L)
+    mem <- substr(member, dot + 1L, nchar(member))
+    if (identical(lib, "WORK")) {
+      if (is.null(work)) {
+        abort_unsupported("EXIST() outside a DATA step environment")
+      }
+      return(tolower(mem) %in% tolower(work_view_names(work)))
+    }
+    if (identical(lib, "SASHELP")) {
+      if (fn_sashelp_has(mem)) {
+        return(TRUE)
+      }
+      abort_unsupported(paste0(
+        "EXIST('SASHELP.",
+        toupper(mem),
+        "'): the member is not in the SASHELP directory ",
+        "(EXIST cannot tell whether it is a SASHELP member)"
+      ))
+    }
+    abort_unsupported(paste0(
+      "EXIST('",
+      toupper(lib),
+      ".",
+      toupper(mem),
+      "') for a library other than WORK or SASHELP (not supported)"
+    ))
+  }
+}
