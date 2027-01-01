@@ -1,5 +1,14 @@
 # sasonr.functions (development version)
 
+* Internal: export `chr_buf_kind()`, `check_format_width()` and shared
+  `fn_exist_work_members()` (used by DATA step `sas_rt_exist()` and PROC SQL),
+  and make `fn_result_type()` fail with a `sasonr_syntax_error` on missing
+  first argument type when `len` is `"arg"` (version 0.0.0.9013).
+
+* Internal: `fn_result_type(name, arg_types)` exported on the internal API as the
+  shared function return type and length table of `expr_type()` and SQL type
+  inference (0.0.0.9013).
+
 * Internal: descriptor field lookups (`descriptor_value`, `descriptor_lookup`)
   and the variable-level data set option plan (`ds_in_plan` with its item
   helpers) join the internal API from the core package (0.0.0.9012).

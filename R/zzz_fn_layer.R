@@ -72,8 +72,7 @@ fn_layer_internal <- c(
   "cvt_n2c",
   "sqlcase",
   "sqlinlist",
-  "sqllike",
-  "sqlmonotonic"
+  "sqllike"
 )
 
 # The R name of the function-layer function `name`: sas_rt_<name> for the

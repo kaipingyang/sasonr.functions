@@ -8,6 +8,10 @@
 \alias{abort_subnormal}
 \alias{ascii_lower}
 \alias{ascii_upper}
+\alias{fn_result_type}
+\alias{chr_buf_kind}
+\alias{check_format_width}
+\alias{fn_exist_work_members}
 \alias{descriptor_lookup}
 \alias{descriptor_value}
 \alias{ds_in_plan}

@@ -9,6 +9,8 @@
 #'
 #' @name sasonr.functions-internal-api
 #' @aliases .fn_sink .fn_state STD_CUT_KEEP abort_subnormal ascii_lower ascii_upper
+#' @aliases fn_result_type
+#' @aliases chr_buf_kind check_format_width fn_exist_work_members
 #' @aliases descriptor_lookup descriptor_value ds_in_plan resolve_ds_items ds_item_text expand_numbered_range
 #' @aliases err_message_lines sas_settings
 #' @aliases settings_default_center settings_default_formdlim settings_default_titles
@@ -51,6 +53,7 @@
 #' @export resolve_ds_items
 #' @export ds_item_text
 #' @export expand_numbered_range
+#' @export fn_result_type
 NULL
 
 #' @export call_sort_cells
@@ -218,4 +221,7 @@ NULL
 #' @export settings_default_center
 #' @export settings_default_titles
 #' @export settings_default_formdlim
+#' @export chr_buf_kind
+#' @export check_format_width
+#' @export fn_exist_work_members
 NULL
